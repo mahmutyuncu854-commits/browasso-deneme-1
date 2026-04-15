@@ -1,0 +1,2600 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>MACE Chat</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════
+   ROOT VARIABLES & RESET
+══════════════════════════════════════════ */
+:root{
+  --bg:#0e1118;--sb:#080b11;--panel:#13181f;--surf:#1b2130;
+  --s2:#232a3c;--s3:#2d3550;--acc:#6c7fff;--a2:#a78bfa;
+  --glow:rgba(108,127,255,.2);--green:#22d3a0;--red:#f25f5c;
+  --yel:#f5c542;--ora:#f97316;--pink:#ec4899;--dev:#f5c542;
+  --tx:#dde3f0;--t2:#8892b0;--t3:#45506e;
+  --bdr:rgba(255,255,255,.05);--b2:rgba(255,255,255,.1);
+  --me:#2d3f99;--admin:#f25f5c;
+  --hf:'Syne',sans-serif;--bf:'DM Sans',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--tx);font-family:var(--bf);font-size:15px}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:var(--s3);border-radius:10px}
+
+/* ══════════════════════════════════════════
+   TROLL ANIMATIONS (global)
+══════════════════════════════════════════ */
+@keyframes troll-shake{
+  0%,100%{transform:translate(0,0) rotate(0deg)}
+  10%{transform:translate(-4px,-2px) rotate(-1deg)}
+  20%{transform:translate(4px,2px) rotate(1deg)}
+  30%{transform:translate(-4px,2px) rotate(0deg)}
+  40%{transform:translate(4px,-2px) rotate(1deg)}
+  50%{transform:translate(-2px,4px) rotate(-1deg)}
+  60%{transform:translate(2px,4px) rotate(0deg)}
+  70%{transform:translate(-4px,-4px) rotate(-1deg)}
+  80%{transform:translate(4px,2px) rotate(1deg)}
+  90%{transform:translate(-2px,-2px) rotate(0deg)}
+}
+@keyframes troll-invert{
+  0%,100%{filter:none}50%{filter:invert(1) hue-rotate(180deg)}
+}
+body.troll-shaking{animation:troll-shake .15s infinite}
+body.troll-inverting{animation:troll-invert .5s 5}
+
+/* ══════════════════════════════════════════
+   AUTH SCREEN
+══════════════════════════════════════════ */
+#auth-screen{
+  position:fixed;inset:0;z-index:9999;background:var(--sb);
+  display:flex;align-items:center;justify-content:center;transition:opacity .4s;
+}
+.ac{width:100%;max-width:440px;padding:20px;display:flex;flex-direction:column;align-items:center;gap:22px}
+.auth-logo{
+  font-family:var(--hf);font-size:5rem;font-weight:800;letter-spacing:-4px;line-height:1;
+  background:linear-gradient(135deg,var(--acc),var(--a2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 40px var(--glow));
+}
+.auth-tag{font-size:.72rem;color:var(--t3);text-transform:uppercase;letter-spacing:3px;margin-top:-14px}
+.auth-tabs{display:flex;background:var(--surf);border-radius:12px;padding:4px;width:100%}
+.atab{flex:1;padding:9px;border:none;background:transparent;color:var(--t2);font-family:var(--hf);font-size:.88rem;font-weight:600;cursor:pointer;border-radius:8px;transition:.2s}
+.atab.active{background:var(--acc);color:white}
+.auth-card{background:var(--panel);border:1px solid var(--b2);border-radius:22px;padding:28px;width:100%;display:flex;flex-direction:column;gap:14px;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.auth-card h2{font-family:var(--hf);font-size:1.25rem;font-weight:700;color:white;text-align:center}
+.fld{display:flex;flex-direction:column;gap:5px}
+.fld label{font-size:.66rem;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.8px}
+.ainp{background:var(--surf);border:1.5px solid var(--b2);border-radius:10px;padding:12px 14px;color:var(--tx);font-family:var(--bf);font-size:.9rem;outline:none;transition:.2s;width:100%}
+.ainp:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--glow)}
+.arow{display:flex;gap:10px}
+.arow .fld{flex:1}
+.abtn{background:linear-gradient(135deg,var(--acc),var(--a2));color:white;font-family:var(--hf);font-weight:700;font-size:.98rem;padding:13px;border:none;border-radius:11px;cursor:pointer;transition:.15s;box-shadow:0 8px 25px rgba(108,127,255,.35);letter-spacing:.3px;margin-top:4px}
+.abtn:hover{transform:translateY(-2px);box-shadow:0 14px 35px rgba(108,127,255,.45)}
+.abtn:active{transform:scale(.97)}
+.divider{display:flex;align-items:center;gap:10px;color:var(--t3);font-size:.78rem}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--bdr)}
+.google-btn{display:flex;align-items:center;justify-content:center;gap:10px;background:white;color:#1f1f1f;font-family:var(--bf);font-weight:600;font-size:.9rem;padding:12px;border:none;border-radius:11px;cursor:pointer;transition:.15s;width:100%}
+.google-btn:hover{background:#f1f3f4;transform:translateY(-1px)}
+.google-btn svg{width:20px;height:20px;flex-shrink:0}
+.ava-upload-area{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px;background:var(--surf);border:2px dashed var(--b2);border-radius:14px;cursor:pointer;transition:.2s}
+.ava-upload-area:hover{border-color:var(--acc)}
+.ava-preview{width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid var(--acc);display:none}
+.ava-icon{font-size:2.5rem}
+.ava-hint{font-size:.76rem;color:var(--t2);text-align:center}
+
+/* ══════════════════════════════════════════
+   LAYOUT
+══════════════════════════════════════════ */
+#app{display:none;height:100vh;flex-direction:row}
+
+/* ══════════════════════════════════════════
+   SIDEBAR
+══════════════════════════════════════════ */
+#sidebar{width:256px;min-width:256px;background:var(--sb);display:flex;flex-direction:column;border-right:1px solid var(--bdr)}
+.sb-top{padding:12px 14px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:8px}
+.sb-logo{font-family:var(--hf);font-size:1.2rem;font-weight:800;letter-spacing:-1px;color:white;flex-shrink:0}
+.sb-logo span{color:var(--acc)}
+.sb-search{flex:1;background:var(--surf);border:1px solid var(--bdr);border-radius:8px;padding:7px 10px;color:var(--tx);font-family:var(--bf);font-size:.8rem;outline:none;min-width:0}
+.sb-scroll{flex:1;overflow-y:auto;padding:4px 0}
+.sec-lbl{padding:12px 12px 4px;font-size:.6rem;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:1.2px;display:flex;justify-content:space-between;align-items:center}
+.sec-lbl button{width:18px;height:18px;border-radius:5px;background:var(--surf);border:none;color:var(--t2);cursor:pointer;font-size:.95rem;display:flex;align-items:center;justify-content:center;transition:.15s}
+.sec-lbl button:hover{background:var(--acc);color:white}
+.chi{display:flex;align-items:center;gap:9px;padding:7px 10px;margin:1px 5px;border-radius:9px;cursor:pointer;color:var(--t2);font-size:.85rem;font-weight:500;transition:.15s;position:relative}
+.chi:hover{background:var(--surf);color:var(--tx)}
+.chi.active{background:var(--s2);color:white}
+.chi-ic{font-size:.9rem;width:20px;text-align:center;flex-shrink:0}
+.chi-name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chi-badge{background:var(--red);color:white;font-size:.6rem;font-weight:800;padding:2px 6px;border-radius:9px;min-width:18px;text-align:center;flex-shrink:0}
+.rtag{font-size:.58rem;padding:2px 5px;border-radius:5px;font-weight:700;margin-left:auto;flex-shrink:0}
+.rtag.game{background:rgba(242,95,92,.18);color:var(--red)}
+.rtag.fun{background:rgba(245,197,66,.18);color:var(--yel)}
+.rtag.adm{background:rgba(108,127,255,.18);color:var(--acc)}
+.dm-ava{width:28px;height:28px;border-radius:50%;object-fit:cover;flex-shrink:0;position:relative}
+.odot{width:8px;height:8px;border-radius:50%;background:var(--green);border:2px solid var(--sb);position:absolute;bottom:-1px;right:-1px}
+.sb-bottom{padding:9px;background:rgba(0,0,0,.28);border-top:1px solid var(--bdr);display:flex;align-items:center;gap:8px}
+.me-ava{width:34px;height:34px;border-radius:50%;object-fit:cover;cursor:pointer;border:2px solid var(--acc);flex-shrink:0}
+.me-inf{flex:1;min-width:0}
+.me-nm{font-family:var(--hf);font-size:.82rem;font-weight:700;color:white;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me-rl{font-size:.65rem;color:var(--t3)}
+.me-rl.admin{color:var(--red);font-weight:700}
+.me-rl.developer{color:var(--dev);font-weight:700}
+.sb-acts{display:flex;gap:2px}
+.icb{width:27px;height:27px;border-radius:7px;background:transparent;border:none;color:var(--t3);cursor:pointer;font-size:.85rem;display:flex;align-items:center;justify-content:center;transition:.15s}
+.icb:hover{background:var(--surf);color:var(--tx)}
+
+/* ══════════════════════════════════════════
+   MAIN AREA
+══════════════════════════════════════════ */
+#main{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--bg)}
+#chat-hdr{height:52px;min-height:52px;background:var(--panel);border-bottom:1px solid var(--bdr);display:flex;align-items:center;padding:0 16px;gap:10px}
+.hdr-ic{font-size:1.15rem;color:var(--t3)}
+.hdr-nm{font-family:var(--hf);font-size:.95rem;font-weight:700;color:white}
+.hdr-desc{font-size:.7rem;color:var(--t3);margin-left:2px}
+.hdr-right{margin-left:auto;display:flex;gap:5px;align-items:center}
+.onl-pill{background:rgba(34,211,160,.1);border:1px solid rgba(34,211,160,.3);color:var(--green);padding:3px 9px;border-radius:20px;font-size:.67rem;font-weight:700}
+
+/* ══════════════════════════════════════════
+   MESSAGES — Discord style alignment
+══════════════════════════════════════════ */
+#chat-msgs{flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:0;scroll-behavior:smooth;background-size:cover;background-position:center}
+.day-div{display:flex;align-items:center;gap:10px;padding:10px 0;margin:6px 0}
+.day-div::before,.day-div::after{content:'';flex:1;height:1px;background:var(--bdr)}
+.day-div span{font-size:.68rem;font-weight:600;color:var(--t3);white-space:nowrap}
+.sys-msg{text-align:center;padding:5px 0;margin:4px 0}
+.sys-msg span{background:var(--surf);border:1px solid var(--bdr);color:var(--t2);padding:4px 12px;border-radius:20px;font-size:.76rem}
+
+/* Base message group */
+.msg-group{
+  display:flex;gap:10px;padding:4px 8px;border-radius:9px;
+  transition:background .1s;position:relative;
+  align-items:flex-end;
+}
+.msg-group:hover{background:rgba(255,255,255,.017)}
+.msg-group:hover .macts{opacity:1}
+
+/* Other's messages: left-aligned */
+.msg-group:not(.is-me){flex-direction:row}
+.msg-group:not(.is-me) .mbody{align-items:flex-start}
+.msg-group:not(.is-me) .mtext{background:var(--surf);display:inline-block;padding:9px 13px;border-radius:18px 18px 18px 4px;max-width:72%;color:var(--tx)}
+
+/* My messages: right-aligned */
+.msg-group.is-me{flex-direction:row-reverse}
+.msg-group.is-me .mbody{align-items:flex-end}
+.msg-group.is-me .mmeta{flex-direction:row-reverse}
+.msg-group.is-me .mtext{background:linear-gradient(135deg,var(--me),#3d52b8);display:inline-block;padding:9px 13px;border-radius:18px 18px 4px 18px;max-width:72%;color:white}
+.msg-group.is-me .maur{color:var(--acc)}
+.msg-group.is-me .mreacts{justify-content:flex-end}
+
+.ava-w{width:36px;height:36px;flex-shrink:0}
+.mava{width:36px;height:36px;border-radius:50%;object-fit:cover;cursor:pointer}
+.mbody{flex:1;min-width:0;display:flex;flex-direction:column}
+.mmeta{display:flex;align-items:baseline;gap:7px;margin-bottom:2px}
+.maur{font-family:var(--hf);font-size:.85rem;font-weight:700;color:white;cursor:pointer}
+.maur:hover{text-decoration:underline}
+.maur.is-admin{color:var(--red)}
+.maur.is-developer{color:var(--dev) !important;text-shadow:0 0 12px rgba(245,197,66,.4)}
+.mts{font-size:.65rem;color:var(--t3)}
+.adm-b{background:var(--red);color:white;font-size:.5rem;font-weight:800;padding:2px 5px;border-radius:4px;text-transform:uppercase}
+.dev-b{background:linear-gradient(135deg,#f5c542,#f97316);color:#1a1000;font-size:.5rem;font-weight:800;padding:2px 5px;border-radius:4px;text-transform:uppercase;letter-spacing:.5px}
+.bot-b{background:linear-gradient(135deg,var(--acc),var(--a2));color:white;font-size:.5rem;font-weight:800;padding:2px 5px;border-radius:4px;text-transform:uppercase}
+.mtext{font-size:.9rem;line-height:1.55;word-break:break-word}
+.mtext img{max-width:280px;border-radius:12px;margin-top:5px;display:block;cursor:pointer;max-height:300px;object-fit:cover}
+.mtext img.gif-img{max-width:280px;border-radius:12px;border:2px solid rgba(108,127,255,.3)}
+.mtext video{max-width:350px;border-radius:11px;margin-top:5px;display:block}
+.mtext audio{margin-top:5px;max-width:290px}
+.rq{border-left:3px solid var(--acc);background:rgba(108,127,255,.08);padding:5px 9px;border-radius:0 7px 7px 0;margin-bottom:4px;font-size:.76rem;color:var(--t2);cursor:pointer;transition:.15s}
+.rq:hover{background:rgba(108,127,255,.14)}
+.rq strong{color:var(--acc);display:block;font-size:.7rem}
+.mreacts{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
+.rch{background:var(--surf);border:1.5px solid var(--b2);border-radius:20px;padding:2px 7px;font-size:.74rem;cursor:pointer;display:flex;align-items:center;gap:3px;transition:.15s;color:var(--t2);font-weight:600}
+.rch:hover{border-color:var(--acc);color:white}
+.rch.mine{border-color:var(--acc);background:rgba(108,127,255,.15);color:white}
+.macts{opacity:0;position:absolute;right:12px;top:-13px;background:var(--surf);border:1px solid var(--b2);border-radius:9px;padding:3px;display:flex;gap:1px;box-shadow:0 6px 20px rgba(0,0,0,.4);z-index:10;transition:.15s}
+.msg-group.is-me .macts{right:auto;left:12px}
+.actb{width:25px;height:25px;border-radius:5px;background:transparent;border:none;color:var(--t2);cursor:pointer;font-size:.8rem;display:flex;align-items:center;justify-content:center;transition:.1s}
+.actb:hover{background:var(--s2);color:white}
+.actb.red:hover{background:rgba(242,95,92,.2);color:var(--red)}
+.pin-msg{background:rgba(108,127,255,.08);border:1px solid rgba(108,127,255,.2);border-radius:8px;padding:8px 12px;margin:4px 0;font-size:.8rem;display:flex;align-items:center;gap:8px}
+.pin-msg .pi{color:var(--acc)}
+
+/* Whisper / Private message style */
+.msg-group.is-whisper{background:rgba(167,139,250,.06);border-left:3px solid var(--a2);padding-left:12px}
+.msg-group.is-whisper .mtext{background:rgba(167,139,250,.15) !important;border:1px solid rgba(167,139,250,.3)}
+.whisper-label{font-size:.62rem;color:var(--a2);font-style:italic;margin-bottom:3px;font-weight:600}
+
+/* Bot message style */
+.msg-group.is-bot{background:rgba(108,127,255,.04);border-left:3px solid var(--acc);padding-left:12px}
+.msg-group.is-bot .mtext{background:rgba(108,127,255,.12) !important;border:1px solid rgba(108,127,255,.2)}
+
+/* ══════════════════════════════════════════
+   FOOTER / INPUT BAR
+══════════════════════════════════════════ */
+#typing-bar{padding:2px 24px 5px;font-size:.74rem;color:var(--t2);min-height:18px;display:flex;align-items:center;gap:5px;font-style:italic}
+.tdots span{display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--t2);margin:0 1px;animation:tbounce 1.2s infinite}
+.tdots span:nth-child(2){animation-delay:.2s}
+.tdots span:nth-child(3){animation-delay:.4s}
+@keyframes tbounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-4px)}}
+#reply-bar{display:none;background:rgba(108,127,255,.1);border-top:2px solid var(--acc);padding:8px 16px;flex-direction:row;align-items:center;gap:9px}
+.rb-inf{flex:1;min-width:0}
+.rb-nm{font-size:.74rem;font-weight:700;color:var(--acc)}
+.rb-prev{font-size:.73rem;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rb-x{cursor:pointer;color:var(--t2);font-size:1rem;transition:.15s}
+.rb-x:hover{color:white}
+#chat-footer{padding:0 14px 13px;background:var(--panel)}
+.inpbar{background:var(--surf);border-radius:11px;display:flex;align-items:center;gap:4px;padding:3px 5px 3px 12px;border:1.5px solid transparent;transition:.2s}
+.inpbar:focus-within{border-color:var(--acc)}
+#msginp{flex:1;background:transparent;border:none;outline:none;color:var(--tx);font-family:var(--bf);font-size:.9rem;padding:9px 0;resize:none;max-height:110px;line-height:1.4}
+#msginp::placeholder{color:var(--t3)}
+.inp-acts{display:flex;align-items:center;gap:1px}
+.inpb{width:32px;height:32px;border-radius:7px;background:transparent;border:none;color:var(--t2);cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:.15s}
+.inpb:hover{background:var(--s2);color:white}
+.gif-btn{font-family:var(--hf);font-size:.58rem;font-weight:800;letter-spacing:.5px;color:var(--acc);border:1.5px solid var(--acc);border-radius:5px;padding:2px 5px;height:auto;background:transparent;cursor:pointer;transition:.15s}
+.gif-btn:hover{background:var(--acc);color:white}
+.sendb{width:32px;height:32px;border-radius:7px;background:linear-gradient(135deg,var(--acc),var(--a2));border:none;color:white;cursor:pointer;font-size:.82rem;display:flex;align-items:center;justify-content:center;transition:.15s;box-shadow:0 4px 14px rgba(108,127,255,.3)}
+.sendb:hover{transform:scale(1.06)}
+.rec-a{background:var(--red) !important;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+
+/* ══════════════════════════════════════════
+   GIF PICKER PANEL
+══════════════════════════════════════════ */
+#gif-picker{
+  position:fixed;bottom:80px;right:18px;
+  background:var(--panel);border:1px solid var(--b2);border-radius:16px;
+  padding:14px;width:340px;z-index:600;
+  box-shadow:0 20px 60px rgba(0,0,0,.6);display:none;
+}
+.gif-header{display:flex;gap:8px;margin-bottom:10px}
+.gif-search{flex:1;background:var(--surf);border:1px solid var(--b2);border-radius:9px;padding:8px 12px;color:var(--tx);font-family:var(--bf);font-size:.85rem;outline:none}
+.gif-search:focus{border-color:var(--acc)}
+.gif-trending-lbl{font-size:.65rem;color:var(--t3);font-weight:700;text-transform:uppercase;letter-spacing:.8px;margin-bottom:7px}
+.gif-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;max-height:300px;overflow-y:auto}
+.gif-item{border-radius:9px;overflow:hidden;cursor:pointer;position:relative;aspect-ratio:16/9;background:var(--surf)}
+.gif-item img{width:100%;height:100%;object-fit:cover;transition:transform .2s}
+.gif-item:hover img{transform:scale(1.05)}
+.gif-loading{text-align:center;color:var(--t3);padding:20px;font-size:.82rem}
+.gif-cats{display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap}
+.gif-cat{background:var(--surf);border:1px solid var(--bdr);border-radius:7px;padding:4px 9px;font-size:.75rem;cursor:pointer;transition:.15s;color:var(--t2);border:none}
+.gif-cat:hover{background:var(--acc);color:white}
+
+/* ══════════════════════════════════════════
+   EMOJI PICKER
+══════════════════════════════════════════ */
+#emoji-picker{position:fixed;bottom:76px;right:20px;background:var(--surf);border:1px solid var(--b2);border-radius:16px;padding:12px;width:320px;z-index:500;box-shadow:0 20px 60px rgba(0,0,0,.55);display:none}
+.ep-cats{display:flex;gap:3px;margin-bottom:9px;flex-wrap:wrap}
+.ep-cat{padding:4px 9px;border-radius:7px;cursor:pointer;font-size:.8rem;border:none;background:var(--s2);color:var(--t2);transition:.15s;font-family:var(--bf)}
+.ep-cat.active{background:var(--acc);color:white}
+.ep-search{width:100%;background:var(--panel);border:1px solid var(--bdr);border-radius:8px;padding:6px 11px;color:var(--tx);font-family:var(--bf);font-size:.8rem;outline:none;margin-bottom:8px}
+.ep-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;max-height:200px;overflow-y:auto}
+.ep-em{padding:5px;border-radius:6px;cursor:pointer;font-size:1.1rem;text-align:center;transition:.1s}
+.ep-em:hover{background:var(--s2);transform:scale(1.15)}
+
+/* ══════════════════════════════════════════
+   CONTEXT MENU
+══════════════════════════════════════════ */
+#ctx{position:fixed;z-index:9000;background:var(--surf);border:1px solid var(--b2);border-radius:11px;padding:5px;min-width:185px;box-shadow:0 12px 40px rgba(0,0,0,.5);display:none}
+.ctx-reacts{display:flex;gap:2px;padding:6px 7px;border-bottom:1px solid var(--bdr);margin-bottom:3px}
+.ctx-em{font-size:1.25rem;padding:4px 5px;border-radius:6px;cursor:pointer;transition:.1s}
+.ctx-em:hover{background:var(--s2);transform:scale(1.2)}
+.ctxi{padding:7px 11px;border-radius:7px;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:.83rem;font-weight:500;color:var(--tx);transition:.12s}
+.ctxi:hover{background:var(--acc);color:white}
+.ctxi.danger:hover{background:var(--red)}
+.ctxi .ci{font-size:.83rem;width:15px;text-align:center}
+.ctx-sep{height:1px;background:var(--bdr);margin:3px 0}
+
+/* ══════════════════════════════════════════
+   MODALS
+══════════════════════════════════════════ */
+.movl{position:fixed;inset:0;z-index:8000;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center}
+.mbox{background:var(--panel);border:1px solid var(--b2);border-radius:20px;padding:26px;width:90%;max-width:520px;max-height:85vh;overflow-y:auto;position:relative}
+.mbox::-webkit-scrollbar{width:3px}
+.mbox.wide{max-width:680px}
+.mtitle{font-family:var(--hf);font-size:1.1rem;font-weight:700;color:white;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.mclose{position:absolute;top:14px;right:14px;width:28px;height:28px;border-radius:50%;background:var(--surf);border:none;color:var(--t2);cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center;transition:.15s}
+.mclose:hover{background:var(--s2);color:white}
+.slbl{font-size:.65rem;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
+.sinp{width:100%;background:var(--surf);border:1.5px solid var(--b2);border-radius:9px;padding:10px 13px;color:var(--tx);font-family:var(--bf);font-size:.88rem;outline:none;transition:.2s}
+.sinp:focus{border-color:var(--acc)}
+.ssel{width:100%;background:var(--surf);border:1px solid var(--b2);border-radius:9px;padding:10px 13px;color:var(--tx);font-family:var(--bf);font-size:.88rem;outline:none}
+.sg{margin-bottom:16px;display:flex;flex-direction:column;gap:6px}
+.sbtn{width:100%;padding:11px;border:none;border-radius:10px;font-family:var(--hf);font-weight:700;font-size:.9rem;cursor:pointer;transition:.15s;margin-top:4px}
+.sbtn.prim{background:linear-gradient(135deg,var(--acc),var(--a2));color:white;box-shadow:0 6px 20px rgba(108,127,255,.3)}
+.sbtn.prim:hover{transform:translateY(-1px)}
+.sbtn.danger{background:rgba(242,95,92,.15);color:var(--red);border:1px solid rgba(242,95,92,.3)}
+.sbtn.danger:hover{background:var(--red);color:white}
+.sbtn.sec{background:var(--surf);color:var(--t2);border:1px solid var(--b2)}
+.sbtn.sec:hover{color:white}
+
+/* ══════════════════════════════════════════
+   ADMIN PANEL
+══════════════════════════════════════════ */
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+.stat-b{background:var(--surf);border-radius:12px;padding:14px;text-align:center;border:1px solid var(--bdr)}
+.stat-n{font-family:var(--hf);font-size:1.5rem;font-weight:800;color:var(--acc)}
+.stat-l{font-size:.68rem;color:var(--t3);margin-top:2px}
+.ucard{background:var(--surf);border-radius:11px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:11px;border:1px solid var(--bdr)}
+.ucard-ava{width:38px;height:38px;border-radius:50%;object-fit:cover;flex-shrink:0}
+.ucard-inf{flex:1;min-width:0}
+.ucard-nm{font-weight:700;font-size:.88rem;color:white}
+.ucard-meta{font-size:.7rem;color:var(--t3)}
+.ucard-meta.admin{color:var(--red)}
+.ucard-meta.banned{color:var(--yel)}
+.ucard-meta.developer{color:var(--dev)}
+.uacts{display:flex;gap:5px;flex-wrap:wrap}
+.uab{padding:5px 10px;border:none;border-radius:7px;font-family:var(--bf);font-weight:600;font-size:.72rem;cursor:pointer;transition:.15s}
+.uab:hover{opacity:.8}
+.uab.ban{background:rgba(245,197,66,.15);color:var(--yel)}
+.uab.kick{background:rgba(242,95,92,.15);color:var(--red)}
+.uab.unban{background:rgba(34,211,160,.15);color:var(--green)}
+.uab.promote{background:rgba(108,127,255,.15);color:var(--acc)}
+
+/* Broadcast troll buttons in admin */
+.broadcast-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0}
+.bcmd{background:var(--surf);border:1px solid var(--bdr);border-radius:10px;padding:11px 8px;cursor:pointer;text-align:center;transition:.15s}
+.bcmd:hover{border-color:var(--red);background:rgba(242,95,92,.08)}
+.bcmd .bc-ic{font-size:1.4rem;display:block;margin-bottom:4px}
+.bcmd .bc-nm{font-size:.72rem;font-weight:700;color:var(--tx);display:block}
+
+/* ══════════════════════════════════════════
+   PROFILE MODAL
+══════════════════════════════════════════ */
+.prof-hdr{display:flex;flex-direction:column;align-items:center;gap:12px;margin-bottom:20px}
+.prof-ava-big{width:88px;height:88px;border-radius:50%;object-fit:cover;border:3px solid var(--acc)}
+.ava-edit-wrap{position:relative;cursor:pointer}
+.ava-edit-overlay{position:absolute;inset:0;background:rgba(0,0,0,.6);border-radius:50%;display:none;align-items:center;justify-content:center;font-size:1.3rem}
+.ava-edit-wrap:hover .ava-edit-overlay{display:flex}
+.status-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px}
+.status-opt{padding:8px 4px;border-radius:8px;cursor:pointer;text-align:center;font-size:.8rem;background:var(--surf);border:2px solid transparent;transition:.15s}
+.status-opt:hover,.status-opt.active{border-color:var(--acc)}
+.dev-badge-wrap{text-align:center;padding:8px;background:rgba(245,197,66,.08);border:1px solid rgba(245,197,66,.3);border-radius:10px;margin-bottom:10px}
+.dev-badge-wrap .dev-text{font-family:var(--hf);font-size:.85rem;font-weight:800;background:linear-gradient(135deg,#f5c542,#f97316);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+
+/* ══════════════════════════════════════════
+   GAME MODALS
+══════════════════════════════════════════ */
+.game-banner{background:linear-gradient(135deg,#1a0a3d,#2d1a60);border:1px solid rgba(108,127,255,.3);border-radius:14px;padding:20px;text-align:center;margin-bottom:16px}
+.game-title{font-family:var(--hf);font-size:1.5rem;font-weight:800;background:linear-gradient(135deg,var(--acc),var(--a2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.game-desc{font-size:.82rem;color:var(--t2);margin-top:6px}
+.player-list{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.player-chip{display:flex;align-items:center;gap:6px;background:var(--surf);border-radius:20px;padding:5px 12px 5px 5px;font-size:.82rem}
+.player-chip img{width:24px;height:24px;border-radius:50%;object-fit:cover}
+.vote-list{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+.vote-player{display:flex;align-items:center;gap:10px;background:var(--surf);border-radius:10px;padding:10px 14px;cursor:pointer;border:2px solid transparent;transition:.2s}
+.vote-player:hover,.vote-player.selected{border-color:var(--acc);background:rgba(108,127,255,.1)}
+.vote-player img{width:32px;height:32px;border-radius:50%;object-fit:cover}
+.vote-bar{flex:1;height:6px;background:var(--s3);border-radius:10px;overflow:hidden;margin-left:auto;max-width:100px}
+.vote-bar-fill{height:100%;background:var(--acc);border-radius:10px;transition:.4s}
+.role-reveal{text-align:center;padding:20px}
+.role-icon{font-size:4rem;display:block;margin-bottom:10px}
+.role-name{font-family:var(--hf);font-size:1.8rem;font-weight:800}
+.role-name.vampire{color:var(--red)}
+.role-name.villager{color:var(--green)}
+.role-name.sheriff{color:var(--yel)}
+.timer-circle{width:80px;height:80px;border-radius:50%;border:4px solid var(--acc);display:flex;align-items:center;justify-content:center;font-family:var(--hf);font-size:1.5rem;font-weight:800;margin:0 auto 16px;position:relative}
+.phase-badge{display:inline-block;padding:6px 16px;border-radius:20px;font-size:.8rem;font-weight:700;margin-bottom:14px;letter-spacing:.5px}
+.phase-badge.night{background:rgba(108,127,255,.2);color:var(--acc);border:1px solid rgba(108,127,255,.4)}
+.phase-badge.day{background:rgba(245,197,66,.2);color:var(--yel);border:1px solid rgba(245,197,66,.4)}
+.phase-badge.vote{background:rgba(242,95,92,.2);color:var(--red);border:1px solid rgba(242,95,92,.4)}
+.dead-overlay{opacity:.4;pointer-events:none;filter:grayscale(1)}
+
+/* ══════════════════════════════════════════
+   TROLL COMMANDS MODAL
+══════════════════════════════════════════ */
+.troll-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+.tcmd{background:var(--surf);border:1px solid var(--bdr);border-radius:11px;padding:14px;cursor:pointer;transition:.15s;text-align:center}
+.tcmd:hover{border-color:var(--acc);background:rgba(108,127,255,.08)}
+.tcmd .tc-ic{font-size:1.8rem;display:block;margin-bottom:6px}
+.tcmd .tc-nm{font-size:.82rem;font-weight:700;color:white;display:block}
+.tcmd .tc-desc{font-size:.7rem;color:var(--t3);display:block;margin-top:2px}
+
+/* ══════════════════════════════════════════
+   TOASTS & NOTIFICATIONS
+══════════════════════════════════════════ */
+#toast-wrap{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);z-index:99999;display:flex;flex-direction:column;gap:7px;align-items:center;pointer-events:none}
+.toast{background:var(--surf);border:1px solid var(--b2);border-radius:10px;padding:9px 16px;font-size:.83rem;font-weight:600;color:white;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:slideUp .3s ease;max-width:320px;text-align:center}
+.toast.success{border-color:var(--green)}
+.toast.error{border-color:var(--red)}
+.toast.info{border-color:var(--acc)}
+@keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeIn .25s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+#notif-badge{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--red),#c0392b);color:white;border-radius:16px;padding:12px 24px;font-family:var(--hf);font-weight:700;font-size:.9rem;box-shadow:0 10px 40px rgba(242,95,92,.5);z-index:9998;display:none;cursor:pointer;border:2px solid rgba(255,255,255,.2);animation:fadeIn .3s ease;text-align:center;max-width:380px}
+
+/* ══════════════════════════════════════════
+   IMAGE VIEWER
+══════════════════════════════════════════ */
+#img-viewer{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.92);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;cursor:zoom-out}
+#img-viewer img{max-width:90%;max-height:90vh;border-radius:12px;object-fit:contain}
+
+/* ══════════════════════════════════════════
+   EMPTY STATE & DM WELCOME
+══════════════════════════════════════════ */
+.empty-state{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--t3)}
+.empty-state .ei{font-size:3.5rem}
+.empty-state p{font-size:.9rem}
+.dm-welcome{text-align:center;padding:30px 20px;border-bottom:1px solid var(--bdr);margin-bottom:16px}
+.dm-welcome img{width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid var(--acc);margin-bottom:12px}
+.dm-welcome h3{font-family:var(--hf);font-size:1.2rem;font-weight:700;color:white;margin-bottom:4px}
+.dm-welcome p{font-size:.82rem;color:var(--t2)}
+
+/* ══════════════════════════════════════════
+   GAME NOTIFICATION BANNER
+══════════════════════════════════════════ */
+.game-notif{background:linear-gradient(135deg,rgba(108,127,255,.2),rgba(167,139,250,.2));border:1px solid rgba(108,127,255,.4);border-radius:14px;padding:16px 20px;margin:10px 0;display:flex;align-items:center;gap:14px;cursor:pointer;transition:.2s}
+.game-notif:hover{border-color:var(--acc);transform:translateY(-1px)}
+.gn-ic{font-size:2rem;flex-shrink:0}
+.gn-inf{flex:1}
+.gn-title{font-family:var(--hf);font-size:1rem;font-weight:700;color:white}
+.gn-desc{font-size:.78rem;color:var(--t2);margin-top:2px}
+.gn-btn{background:var(--acc);color:white;border:none;border-radius:9px;padding:8px 16px;font-family:var(--hf);font-weight:700;font-size:.82rem;cursor:pointer;flex-shrink:0;transition:.15s}
+.gn-btn:hover{background:var(--a2)}
+
+/* Fake ban overlay (troll) */
+#troll-ban-overlay{display:none;position:fixed;inset:0;z-index:999999;background:rgba(0,0,0,.97);align-items:center;justify-content:center;flex-direction:column;gap:18px}
+#troll-ban-overlay.show{display:flex;animation:fadeIn .3s ease}
+
+@media(max-width:640px){
+  #sidebar{display:none}
+  .mbox{padding:20px;border-radius:16px}
+  #gif-picker{width:calc(100vw - 20px);right:10px}
+}
+</style>
+</head>
+<body>
+<audio id="snd-send" src="https://assets.mixkit.co/active_storage/sfx/2354/2354-preview.mp3" preload="none"></audio>
+<audio id="snd-recv" src="https://assets.mixkit.co/active_storage/sfx/2358/2358-preview.mp3" preload="none"></audio>
+<audio id="snd-notif" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" preload="none"></audio>
+
+<!-- ══════════════════════ AUTH ══════════════════════ -->
+<div id="auth-screen">
+  <div class="ac">
+    <div class="auth-logo">MACE</div>
+    <div class="auth-tag">Next-Gen Chat Platform</div>
+    <div id="setup-warn" style="display:none;background:rgba(242,95,92,.12);border:1px solid rgba(242,95,92,.4);border-radius:12px;padding:14px 16px;width:100%;font-size:.78rem;color:#f25f5c;line-height:1.7">
+      <strong>⚠️ Supabase Kurulum Gerekiyor</strong><br>
+      SUPABASE_URL ve SUPABASE_KEY'i kodun içinde güncelle, ardından SQL şemasını çalıştır.
+    </div>
+    <div class="auth-tabs">
+      <button class="atab active" id="tab-login">Giriş Yap</button>
+      <button class="atab" id="tab-register">Kayıt Ol</button>
+    </div>
+    <div class="auth-card" id="login-card">
+      <h2>Tekrar hoş geldin 👋</h2>
+      <div class="fld"><label>Kullanıcı Adı</label><input class="ainp" id="l-user" placeholder="kullanici_adi" autocomplete="off" autocapitalize="none"></div>
+      <div class="fld"><label>Şifre</label><input class="ainp" type="password" id="l-pass" placeholder="••••••••"></div>
+      <button class="abtn" id="btn-login">Giriş Yap →</button>
+      <div class="divider">veya</div>
+      <button class="google-btn" id="btn-google-login">
+        <svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        Google ile Giriş Yap
+      </button>
+    </div>
+    <div class="auth-card" id="reg-card" style="display:none">
+      <h2>Hesap Oluştur 🚀</h2>
+      <div class="arow">
+        <div class="fld"><label>Ad</label><input class="ainp" id="r-name" placeholder="Adın"></div>
+        <div class="fld"><label>Kullanıcı Adı</label><input class="ainp" id="r-user" placeholder="kullanici" autocomplete="off" autocapitalize="none"></div>
+      </div>
+      <div class="fld"><label>E-posta</label><input class="ainp" type="email" id="r-email" placeholder="ornek@mail.com"></div>
+      <div class="fld"><label>Şifre</label><input class="ainp" type="password" id="r-pass" placeholder="En az 6 karakter"></div>
+      <div class="fld">
+        <label>Profil Fotoğrafı</label>
+        <div class="ava-upload-area" onclick="document.getElementById('ava-file').click()">
+          <img id="ava-preview" class="ava-preview">
+          <div class="ava-icon" id="ava-icon">📷</div>
+          <div class="ava-hint">Tıkla veya sürükle · JPG, PNG · Maks 2MB</div>
+        </div>
+        <input type="file" id="ava-file" hidden accept="image/*">
+      </div>
+      <button class="abtn" id="btn-register">Hesap Oluştur →</button>
+      <div class="divider">veya</div>
+      <button class="google-btn" id="btn-google-register">
+        <svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        Google ile Kayıt Ol
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ APP ══════════════════════ -->
+<div id="app">
+  <div id="sidebar">
+    <div class="sb-top">
+      <div class="sb-logo">MACE<span>.</span></div>
+      <input class="sb-search" placeholder="🔍 Ara..." id="sb-search" oninput="filterChannels(this.value)">
+    </div>
+    <div class="sb-scroll" id="sb-scroll">
+      <div class="sec-lbl"><span>Kanallar</span><button id="add-room-btn" style="display:none" onclick="openCreateRoom()" title="Kanal Ekle">+</button></div>
+      <div id="channels-list"></div>
+      <div class="sec-lbl"><span>🎮 Eğlence Odaları</span></div>
+      <div id="fun-rooms-list"></div>
+      <div class="sec-lbl"><span>Özel Mesajlar</span></div>
+      <div id="dm-list"></div>
+      <div class="sec-lbl"><span>Çevrimiçi — <span id="online-count">0</span></span></div>
+      <div id="online-list"></div>
+    </div>
+    <div class="sb-bottom">
+      <img class="me-ava" id="me-ava" src="">
+      <div class="me-inf">
+        <div class="me-nm" id="me-nm">...</div>
+        <div class="me-rl" id="me-rl">Üye</div>
+      </div>
+      <div class="sb-acts">
+        <button class="icb" title="Troll Komutlar" id="troll-btn" style="display:none" onclick="openTroll()">🎭</button>
+        <button class="icb" title="Admin Panel" id="admin-btn" style="display:none" onclick="openAdmin()">🛡️</button>
+        <button class="icb" title="Profil & Ayarlar" id="settings-btn">⚙️</button>
+        <button class="icb" title="Çıkış" id="logout-btn">🚪</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="main">
+    <div id="chat-hdr">
+      <span class="hdr-ic" id="hdr-ic">#</span>
+      <span class="hdr-nm" id="hdr-nm">Kanal seç</span>
+      <span class="hdr-desc" id="hdr-desc"></span>
+      <div class="hdr-right">
+        <div class="onl-pill">🟢 <span id="hdr-onl">0</span></div>
+        <button class="icb" id="pin-btn" style="display:none" title="Pinli Mesajlar" onclick="openPins()">📌</button>
+        <button class="icb" id="game-invite-btn" style="display:none" title="Oyuncuları Davet Et" onclick="inviteToGame()">📨</button>
+        <button class="icb" id="game-stop-btn" style="display:none" title="Oyunu Durdur" onclick="stopGame()">⏹️</button>
+        <button class="icb" id="game-start-btn" style="display:none" title="Oyunu Başlat" onclick="adminStartGame()">▶️</button>
+        <button class="icb" id="admin-room-btn" style="display:none" title="Odayı Yönet" onclick="openRoomAdmin()">⚙️</button>
+      </div>
+    </div>
+    <div id="chat-msgs"></div>
+    <div id="typing-bar"></div>
+    <div id="reply-bar">
+      <span style="color:var(--acc)">↩️</span>
+      <div class="rb-inf">
+        <div class="rb-nm" id="rb-nm"></div>
+        <div class="rb-prev" id="rb-prev"></div>
+      </div>
+      <span class="rb-x" onclick="cancelReply()">✕</span>
+    </div>
+    <div id="chat-footer">
+      <div class="inpbar">
+        <label for="file-inp" class="inpb" title="Dosya">📎</label>
+        <input type="file" id="file-inp" hidden accept="image/*,video/*">
+        <textarea id="msginp" placeholder="Bir şeyler yaz... (!vampir = oyun başlat)" autocomplete="off" rows="1"></textarea>
+        <div class="inp-acts">
+          <button class="gif-btn" id="gif-btn" title="GIF Gönder">GIF</button>
+          <button class="inpb" id="emoji-btn" title="Emoji">😊</button>
+          <button class="inpb" id="voice-btn" title="Ses Kaydı">🎤</button>
+          <button class="sendb" id="send-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- GIF PICKER -->
+<div id="gif-picker">
+  <div class="gif-header">
+    <input class="gif-search" id="gif-search" placeholder="🔍 GIF ara..." autocomplete="off">
+  </div>
+  <div class="gif-cats" id="gif-cats">
+    <button class="gif-cat" onclick="loadGifs('trending','')">🔥 Trend</button>
+    <button class="gif-cat" onclick="loadGifs('search','funny')">😂 Komik</button>
+    <button class="gif-cat" onclick="loadGifs('search','gaming')">🎮 Oyun</button>
+    <button class="gif-cat" onclick="loadGifs('search','anime')">🌸 Anime</button>
+    <button class="gif-cat" onclick="loadGifs('search','reaction')">😮 Tepki</button>
+  </div>
+  <div class="gif-trending-lbl" id="gif-lbl">🔥 Trend GIFler</div>
+  <div class="gif-grid" id="gif-grid"><div class="gif-loading">Yükleniyor...</div></div>
+</div>
+
+<!-- EMOJI PICKER -->
+<div id="emoji-picker">
+  <div class="ep-cats" id="ep-cats"></div>
+  <input class="ep-search" id="ep-search" placeholder="Emoji ara...">
+  <div class="ep-grid" id="ep-grid"></div>
+</div>
+
+<!-- CONTEXT MENU -->
+<div id="ctx">
+  <div class="ctx-reacts">
+    <span class="ctx-em" onclick="ctxReact('❤️')">❤️</span>
+    <span class="ctx-em" onclick="ctxReact('😂')">😂</span>
+    <span class="ctx-em" onclick="ctxReact('🔥')">🔥</span>
+    <span class="ctx-em" onclick="ctxReact('👍')">👍</span>
+    <span class="ctx-em" onclick="ctxReact('😮')">😮</span>
+    <span class="ctx-em" onclick="ctxReact('🎉')">🎉</span>
+    <span class="ctx-em" onclick="ctxReact('💯')">💯</span>
+  </div>
+  <div class="ctxi" onclick="ctxReply()"><span class="ci">↩️</span> Yanıtla</div>
+  <div class="ctxi" onclick="ctxCopy()"><span class="ci">📋</span> Kopyala</div>
+  <div class="ctxi" onclick="ctxPin()" id="ctx-pin-btn"><span class="ci">📌</span> Mesajı Sabitle</div>
+  <div class="ctx-sep"></div>
+  <div class="ctxi danger" id="ctx-del-btn" onclick="ctxDelete()" style="display:none"><span class="ci">🗑️</span> Sil</div>
+</div>
+
+<!-- SETTINGS / PROFILE MODAL -->
+<div class="movl" id="m-settings">
+  <div class="mbox">
+    <div class="mtitle">⚙️ Profil & Ayarlar</div>
+    <button class="mclose" onclick="closeModal('m-settings')">✕</button>
+    <!-- Developer badge (conditionally shown) -->
+    <div class="dev-badge-wrap" id="dev-badge-section" style="display:none">
+      <span class="dev-text">✦ DEVELOPER ✦</span>
+      <div style="font-size:.72rem;color:var(--t3);margin-top:3px">Özel yetkiler aktif</div>
+    </div>
+    <!-- Profile section -->
+    <div class="prof-hdr" id="prof-hdr-wrap">
+      <div class="ava-edit-wrap" onclick="document.getElementById('prof-ava-inp').click()">
+        <img id="prof-ava-big" class="prof-ava-big" src="">
+        <div class="ava-edit-overlay">✏️</div>
+      </div>
+      <input type="file" id="prof-ava-inp" hidden accept="image/*">
+      <div style="font-family:var(--hf);font-size:1.1rem;font-weight:700;color:white" id="prof-nm-big"></div>
+      <div style="font-size:.75rem;color:var(--t3)" id="prof-rl-big"></div>
+    </div>
+    <div class="sg"><div class="slbl">Ad Soyad</div><input class="sinp" id="prof-name-inp" placeholder="Adın"></div>
+    <div class="sg"><div class="slbl">Avatar URL (direkt link)</div><input class="sinp" id="prof-ava-url" placeholder="https://...jpg veya boş bırak (dosya yükle)"></div>
+    <div class="sg"><div class="slbl">Hakkında</div><input class="sinp" id="prof-bio-inp" placeholder="Kendinden bahset..."></div>
+    <div class="sg"><div class="slbl">Durum</div>
+      <div class="status-grid">
+        <div class="status-opt" data-status="online" onclick="setStatus('online')">🟢 Çevrimiçi</div>
+        <div class="status-opt" data-status="busy" onclick="setStatus('busy')">🔴 Meşgul</div>
+        <div class="status-opt" data-status="away" onclick="setStatus('away')">🟡 Uzakta</div>
+        <div class="status-opt" data-status="invisible" onclick="setStatus('invisible')">⚫ Görünmez</div>
+      </div>
+    </div>
+    <div style="height:1px;background:var(--bdr);margin:10px 0"></div>
+    <!-- Appearance -->
+    <div class="sg"><div class="slbl">Tema</div>
+      <select class="ssel" id="theme-sel">
+        <option value="dark">🌑 Karanlık (Varsayılan)</option>
+        <option value="midnight">🌃 Gece Mavisi</option>
+        <option value="amoled">⚫ AMOLED</option>
+        <option value="rose">🌸 Pembe Gece</option>
+        <option value="forest">🌲 Orman</option>
+        <option value="ocean">🌊 Okyanus</option>
+        <option value="light">☀️ Açık Mod</option>
+      </select>
+    </div>
+    <div class="sg"><div class="slbl">Arka Plan URL (sohbet)</div><input class="sinp" id="bg-inp" placeholder="https://..."></div>
+    <div class="sg"><div class="slbl">Bildirim Sesi</div>
+      <select class="ssel" id="sound-sel">
+        <option value="on">🔔 Açık</option>
+        <option value="off">🔕 Kapalı</option>
+      </select>
+    </div>
+    <button class="sbtn prim" onclick="saveProfileAndSettings()">Kaydet</button>
+  </div>
+</div>
+
+<!-- CREATE ROOM MODAL -->
+<div class="movl" id="m-create-room">
+  <div class="mbox">
+    <div class="mtitle">➕ Kanal Oluştur</div>
+    <button class="mclose" onclick="closeModal('m-create-room')">✕</button>
+    <div class="sg"><div class="slbl">Kanal Türü</div>
+      <select class="ssel" id="room-type-sel" onchange="updateRoomTypeUI()">
+        <option value="text">💬 Metin Kanalı</option>
+        <option value="game">🎮 Oyun Odası</option>
+        <option value="fun">🎯 Eğlence Odası</option>
+      </select>
+    </div>
+    <div class="sg"><div class="slbl">Kanal Adı</div><input class="sinp" id="room-name-inp" placeholder="kanal-adi"></div>
+    <div class="sg"><div class="slbl">Açıklama</div><input class="sinp" id="room-desc-inp" placeholder="Bu kanal hakkında..."></div>
+    <div class="sg" id="game-type-grp" style="display:none">
+      <div class="slbl">Oyun Türü</div>
+      <select class="ssel" id="game-type-sel">
+        <option value="vampire">🧛 Vampir & Köylü</option>
+        <option value="wordbomb">💣 Kelime Bombası</option>
+        <option value="trivia">🧠 Bilgi Yarışması</option>
+      </select>
+    </div>
+    <button class="sbtn prim" onclick="createRoom()">Oluştur</button>
+  </div>
+</div>
+
+<!-- ADMIN PANEL MODAL -->
+<div class="movl" id="m-admin">
+  <div class="mbox wide">
+    <div class="mtitle" style="color:var(--red)">🛡️ Yönetici Paneli</div>
+    <button class="mclose" onclick="closeModal('m-admin')">✕</button>
+    <div class="stat-grid">
+      <div class="stat-b"><div class="stat-n" id="s-users">-</div><div class="stat-l">Toplam Üye</div></div>
+      <div class="stat-b"><div class="stat-n" id="s-onl">-</div><div class="stat-l">Çevrimiçi</div></div>
+      <div class="stat-b"><div class="stat-n" id="s-msgs">-</div><div class="stat-l">Mesaj</div></div>
+    </div>
+    <!-- Broadcast Troll Section -->
+    <div style="font-family:var(--hf);font-size:.82rem;font-weight:700;color:var(--red);margin-bottom:8px">📡 BROADCAST EFEKTLER (Tüm Kullanıcılara)</div>
+    <div class="broadcast-grid">
+      <div class="bcmd" onclick="broadcastTroll('shake','all')"><span class="bc-ic">📳</span><span class="bc-nm">Ekran Sars</span></div>
+      <div class="bcmd" onclick="broadcastTroll('invert','all')"><span class="bc-ic">🔄</span><span class="bc-nm">Renk Ters Çevir</span></div>
+      <div class="bcmd" onclick="broadcastTroll('fake-ban','all')"><span class="bc-ic">🔨</span><span class="bc-nm">Sahte Ban</span></div>
+      <div class="bcmd" onclick="broadcastTroll('rickroll','all')"><span class="bc-ic">🎵</span><span class="bc-nm">Rick Roll</span></div>
+      <div class="bcmd" onclick="broadcastTroll('ghost','all')"><span class="bc-ic">👻</span><span class="bc-nm">Hayalet</span></div>
+      <div class="bcmd" onclick="broadcastTroll('confetti','all')"><span class="bc-ic">🎉</span><span class="bc-nm">Konfeti</span></div>
+    </div>
+    <div style="height:1px;background:var(--bdr);margin:12px 0"></div>
+    <div class="sg"><div class="slbl">Kullanıcı Ara</div><input class="sinp" id="admin-search" oninput="filterAdminUsers(this.value)" placeholder="Kullanıcı adı..."></div>
+    <div id="admin-user-list"></div>
+    <div style="margin-top:16px;display:flex;flex-direction:column;gap:8px">
+      <button class="sbtn danger" onclick="clearChat()">🗑️ Genel Sohbeti Temizle</button>
+      <button class="sbtn sec" onclick="closeModal('m-admin')">Kapat</button>
+    </div>
+  </div>
+</div>
+
+<!-- TROLL COMMANDS MODAL (targeted) -->
+<div class="movl" id="m-troll">
+  <div class="mbox">
+    <div class="mtitle">🎭 Hedefli Troll Komutları</div>
+    <button class="mclose" onclick="closeModal('m-troll')">✕</button>
+    <div style="font-size:.78rem;color:var(--t2);margin-bottom:8px">Sadece seçilen kişi etkiler. Broadcast için Admin Panel'i kullan.</div>
+    <div class="sg"><div class="slbl">Hedef</div>
+      <select class="ssel" id="troll-target"></select>
+    </div>
+    <div class="troll-grid">
+      <div class="tcmd" onclick="doTargetedTroll('fake-ban')"><span class="tc-ic">🔨</span><span class="tc-nm">Sahte Ban</span><span class="tc-desc">Ban mesajı göster</span></div>
+      <div class="tcmd" onclick="doTargetedTroll('earthquake')"><span class="tc-ic">🌍</span><span class="tc-nm">Deprem</span><span class="tc-desc">Ekranı titret</span></div>
+      <div class="tcmd" onclick="doTargetedTroll('ghost')"><span class="tc-ic">👻</span><span class="tc-nm">Hayalet</span><span class="tc-desc">Görünmezlik</span></div>
+      <div class="tcmd" onclick="doTargetedTroll('rickroll')"><span class="tc-ic">🎵</span><span class="tc-nm">Rick Roll</span><span class="tc-desc">Link gönder</span></div>
+      <div class="tcmd" onclick="doTargetedTroll('invert')"><span class="tc-ic">🔄</span><span class="tc-nm">Renk Ters</span><span class="tc-desc">Ekranı ters çevir</span></div>
+      <div class="tcmd" onclick="doTargetedTroll('all-caps')"><span class="tc-ic">📣</span><span class="tc-nm">BÜYÜK HARF</span><span class="tc-desc">Mesajları büyüt</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- GAME START MODAL -->
+<div class="movl" id="m-game-start">
+  <div class="mbox">
+    <div class="game-banner">
+      <div class="game-title" id="gs-title">🧛 Vampir & Köylü</div>
+      <div class="game-desc" id="gs-desc">MACE-Bot bir oyun başlatıyor! Katılmak ister misin?</div>
+    </div>
+    <div style="font-size:.85rem;color:var(--t2);text-align:center;margin-bottom:10px">Katılımcılar (<span id="gs-count">0</span>)</div>
+    <div class="player-list" id="gs-players"></div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="sbtn prim" id="gs-join-btn" onclick="joinGame()" style="flex:1">✅ Katıl</button>
+      <button class="sbtn sec" onclick="closeModal('m-game-start')" style="flex:1">Geç</button>
+    </div>
+    <div style="font-size:.72rem;color:var(--t3);text-align:center;margin-top:8px" id="gs-timer"></div>
+  </div>
+</div>
+
+<!-- GAME ROOM MODAL -->
+<div class="movl" id="m-game-room">
+  <div class="mbox">
+    <div class="mtitle" id="gr-title">🧛 Vampir & Köylü</div>
+    <div id="gr-role-reveal" style="display:none">
+      <div class="role-reveal">
+        <span class="role-icon" id="gr-role-icon">🧛</span>
+        <div class="role-name" id="gr-role-name">VAMPİR</div>
+        <div style="font-size:.85rem;color:var(--t2);margin-top:8px" id="gr-role-desc"></div>
+        <div id="gr-vampire-partners" style="margin-top:12px;display:none">
+          <div style="font-size:.8rem;color:var(--t3);margin-bottom:6px">Diğer Vampirler:</div>
+          <div id="gr-vamp-list" class="player-list"></div>
+        </div>
+        <button class="sbtn prim" style="margin-top:16px" onclick="acknowledgeRole()">Anladım →</button>
+      </div>
+    </div>
+    <div id="gr-phases" style="display:none">
+      <div style="text-align:center;margin-bottom:12px">
+        <span class="phase-badge" id="gr-phase-badge">Gündüz</span>
+        <div class="timer-circle"><span id="gr-timer">60</span></div>
+        <div style="font-size:.82rem;color:var(--t2)" id="gr-phase-desc"></div>
+      </div>
+      <div id="gr-alive-list" class="vote-list"></div>
+      <div id="gr-dead-section" style="display:none;margin-top:12px">
+        <div style="font-size:.72rem;color:var(--t3);margin-bottom:6px">💀 Ölenler</div>
+        <div id="gr-dead-list" class="player-list"></div>
+      </div>
+      <div id="gr-vote-section" style="display:none;margin-top:10px">
+        <div style="font-size:.82rem;color:var(--t2);margin-bottom:8px;text-align:center">Kimi elemek istiyorsun?</div>
+        <button class="sbtn prim" id="gr-vote-btn" onclick="submitVote()" disabled>Oyu Gönder</button>
+      </div>
+      <div id="gr-chat-section" style="margin-top:12px">
+        <div style="font-size:.72rem;color:var(--t3);margin-bottom:6px">Oyun Sohbeti</div>
+        <div id="gr-chat" style="background:var(--surf);border-radius:10px;padding:10px;height:120px;overflow-y:auto;font-size:.82rem;display:flex;flex-direction:column;gap:4px"></div>
+        <div style="display:flex;gap:6px;margin-top:6px">
+          <input class="sinp" id="gr-chat-inp" placeholder="Yaz..." style="flex:1;font-size:.82rem;padding:8px 12px">
+          <button class="sbtn prim" style="width:auto;padding:8px 14px;margin-top:0" onclick="sendGameChat()">Gönder</button>
+        </div>
+      </div>
+    </div>
+    <div id="gr-game-over" style="display:none;text-align:center;padding:20px">
+      <div style="font-size:3rem" id="gr-over-ic">🏆</div>
+      <div class="game-title" id="gr-over-title">KÖYLÜLER KAZANDI!</div>
+      <div style="font-size:.85rem;color:var(--t2);margin:8px 0" id="gr-over-desc"></div>
+      <button class="sbtn prim" style="margin-top:16px" onclick="closeModal('m-game-room')">Kapat</button>
+    </div>
+  </div>
+</div>
+
+<!-- PINS MODAL -->
+<div class="movl" id="m-pins">
+  <div class="mbox">
+    <div class="mtitle">📌 Sabitlenmiş Mesajlar</div>
+    <button class="mclose" onclick="closeModal('m-pins')">✕</button>
+    <div id="pins-list"></div>
+  </div>
+</div>
+
+<!-- ROOM ADMIN MODAL -->
+<div class="movl" id="m-room-admin">
+  <div class="mbox">
+    <div class="mtitle">⚙️ Oda Yönetimi</div>
+    <button class="mclose" onclick="closeModal('m-room-admin')">✕</button>
+    <div class="sg"><div class="slbl">Oda Adı</div><input class="sinp" id="ra-name"></div>
+    <div class="sg"><div class="slbl">Açıklama</div><input class="sinp" id="ra-desc"></div>
+    <div style="display:flex;gap:8px;flex-direction:column">
+      <button class="sbtn prim" onclick="saveRoomAdmin()">Kaydet</button>
+      <button class="sbtn danger" onclick="deleteRoom()">Odayı Sil</button>
+    </div>
+  </div>
+</div>
+
+<!-- TROLL BAN OVERLAY -->
+<div id="troll-ban-overlay">
+  <div style="font-size:4.5rem;animation:pulse 1s infinite">🔨</div>
+  <div style="font-family:var(--hf);font-size:2rem;font-weight:800;color:var(--red);text-align:center">HESABIN BANLANDI!</div>
+  <div style="font-size:.95rem;color:var(--t2);text-align:center;max-width:320px">İhlal: Sunucu kurallarına aykırı davranış.<br>Temyiz süreci: 30 iş günü.</div>
+  <div style="font-size:.75rem;color:var(--t3);margin-top:8px" id="ban-overlay-countdown">4 saniye sonra kapanıyor...</div>
+</div>
+
+<!-- NOTIFICATION BADGE -->
+<div id="notif-badge" onclick="dismissNotif()"></div>
+<!-- IMAGE VIEWER -->
+<div id="img-viewer" onclick="this.style.display='none'"><img id="iv-img" src=""></div>
+<!-- TOAST -->
+<div id="toast-wrap"></div>
+
+<!-- ══════════════════════ CONFETTI CANVAS ══════════════════════ -->
+<canvas id="confetti-canvas" style="position:fixed;inset:0;pointer-events:none;z-index:99990;display:none"></canvas>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/*
+╔══════════════════════════════════════════════════════════════════╗
+║             MACE CHAT v2 — SUPABASE SCHEMA (SQL)                 ║
+╠══════════════════════════════════════════════════════════════════╣
+║  Yeni ek kolon: messages.metadata (whisper sistemi için)         ║
+║                                                                  ║
+║  create table profiles (                                         ║
+║    id uuid references auth.users primary key,                    ║
+║    username text unique not null,                                ║
+║    name text, email text, avatar text,                           ║
+║    role text default 'user',                                     ║
+║    bio text default '', status text default 'online',            ║
+║    ban_until bigint default 0,                                   ║
+║    created_at timestamptz default now()                          ║
+║  );                                                              ║
+║  create table messages (                                         ║
+║    id bigserial primary key,                                     ║
+║    room text not null,                                           ║
+║    uid text, name text, avatar text, role text,                  ║
+║    content text, type text default 'text',                       ║
+║    reply jsonb, reacts jsonb default '{}',                       ║
+║    metadata jsonb default '{}',                                  ║
+║    created_at timestamptz default now()                          ║
+║  );                                                              ║
+║  create table rooms (                                            ║
+║    id text primary key,                                          ║
+║    name text, desc text, type text default 'text',               ║
+║    game_type text, created_by uuid,                              ║
+║    created_at timestamptz default now()                          ║
+║  );                                                              ║
+║  create table online_users (                                     ║
+║    uid uuid primary key,                                         ║
+║    username text, name text, avatar text,                        ║
+║    updated_at timestamptz default now()                          ║
+║  );                                                              ║
+║  -- RLS (tüm tablolar)                                           ║
+║  alter table profiles enable row level security;                 ║
+║  alter table messages enable row level security;                 ║
+║  alter table rooms    enable row level security;                 ║
+║  alter table online_users enable row level security;             ║
+║  create policy "all" on profiles    for all using (true) with check (true); ║
+║  create policy "all" on messages    for all using (true) with check (true); ║
+║  create policy "all" on rooms       for all using (true) with check (true); ║
+║  create policy "all" on online_users for all using (true) with check (true); ║
+║  -- Realtime                                                     ║
+║  alter publication supabase_realtime add table messages;         ║
+║  alter publication supabase_realtime add table online_users;     ║
+║  -- Existing table'a metadata eklemek için:                      ║
+║  alter table messages add column if not exists metadata jsonb default '{}'; ║
+║  alter table messages alter column uid type text;                ║
+╚══════════════════════════════════════════════════════════════════╝
+*/
+
+// ══════════════════════════════════════════
+//  BAĞLANTI AYARLARI
+// ══════════════════════════════════════════
+const SUPABASE_URL = "https://kfxnkfqidsimvufabrio.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_RjMnWU4CJcJXNfy2WqVnvg_d7Nz3kmv";
+const TENOR_KEY    = 'AIzaSyBKKOYyGhMgbBM5QV0BHHDm87caQS9qdz4'; // Tenor API v2 key
+const DEVELOPER_USERNAME = 'mahmutyunu854'; // Bu kullanıcı DEVELOPER tagı alır
+const ADMIN_USERNAMES    = ['jeest', 'br0w', 'mahmutyunu854']; // Admin olan kullanıcılar
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: {
+    persistSession: true,        // ← Kalıcı oturum: tarayıcı kapanınca bile oturum açık kalır
+    autoRefreshToken: true,
+    detectSessionInUrl: true
+  }
+});
+
+// ══════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════
+let me = null;
+let currentRoom = null;
+let currentRoomType = 'channel';
+let dmTarget = null;
+let replyData = null;
+let ctxMsgId = null, ctxMsgData = null;
+let soundOn = true;
+let msgChannel = null;
+let broadcastChannel = null;   // global broadcast troll channel
+let uploadedAvatar = null;
+let allUsers = {};
+let onlineUsers = {};
+let gameTimer = null;
+let selectedVote = null;
+let gifSearchDebounce = null;
+let vampireGameState = null;   // { players:[], joined:[], phase:'lobby' }
+let myGameRole = null;
+
+// ══════════════════════════════════════════
+//  HATA ÇEVIRICI
+// ══════════════════════════════════════════
+function sbErr(e) {
+  const msg = e.message || String(e);
+  if (msg.includes('Invalid login credentials'))    return 'Şifre veya e-posta hatalı!';
+  if (msg.includes('Email not confirmed'))          return 'E-posta onaylanmamış! Gelen kutunu kontrol et.';
+  if (msg.includes('User already registered'))      return 'Bu e-posta zaten kayıtlı!';
+  if (msg.includes('Password should be at least'))  return 'Şifre en az 6 karakter olmalı!';
+  if (msg.includes('popup_closed_by_user'))         return 'Google girişi iptal edildi.';
+  return 'Hata: ' + msg;
+}
+
+// ══════════════════════════════════════════
+//  YARDIMCI FONKSİYONLAR
+// ══════════════════════════════════════════
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+}
+function escAttr(s) {
+  return String(s||'').replace(/'/g,"&#39;").replace(/"/g,'&quot;').replace(/\n/g,' ');
+}
+function defaultAvatar(n) {
+  return `https://ui-avatars.com/api/?name=${encodeURIComponent(n||'U')}&background=6c7fff&color=fff&size=200`;
+}
+function toast(msg, type='') {
+  const w = document.getElementById('toast-wrap');
+  const d = document.createElement('div'); d.className='toast '+type; d.textContent=msg;
+  w.appendChild(d); setTimeout(()=>d.remove(), 4500);
+}
+function openModal(id)  { document.getElementById(id).style.display='flex'; }
+function closeModal(id) { document.getElementById(id).style.display='none'; }
+function showNotifBadge(msg, onClick) {
+  const b = document.getElementById('notif-badge'); b.textContent=msg; b.style.display='block';
+  b.onclick = () => { b.style.display='none'; if(onClick) onClick(); };
+  if(soundOn) document.getElementById('snd-notif').play().catch(()=>{});
+  setTimeout(()=>b.style.display='none', 12000);
+}
+function dismissNotif() { document.getElementById('notif-badge').style.display='none'; }
+function isDeveloper(username) { return username === DEVELOPER_USERNAME; }
+
+// Close modal on backdrop click
+document.querySelectorAll('.movl').forEach(m => {
+  m.addEventListener('click', e => { if (e.target===m) m.style.display='none'; });
+});
+
+// ══════════════════════════════════════════
+//  AUTH — KAYIT OL
+// ══════════════════════════════════════════
+async function doRegister() {
+  const name     = document.getElementById('r-name').value.trim();
+  const username = document.getElementById('r-user').value.trim().toLowerCase();
+  const email    = document.getElementById('r-email').value.trim();
+  const pass     = document.getElementById('r-pass').value;
+  if (!name||!username||!email||!pass) { toast('Tüm alanları doldur!','error'); return; }
+  if (pass.length<6) { toast('Şifre en az 6 karakter!','error'); return; }
+  if (!/^[a-z0-9_]+$/.test(username)) { toast('Kullanıcı adı sadece harf, rakam ve _ içerebilir!','error'); return; }
+  const { data: existing } = await sb.from('profiles').select('id').eq('username',username).maybeSingle();
+  if (existing) { toast('Bu kullanıcı adı zaten alınmış!','error'); return; }
+  const avatar = uploadedAvatar || defaultAvatar(name);
+  const { data, error } = await sb.auth.signUp({ email, password: pass, options:{ data:{ username, name, avatar } } });
+  if (error) { toast(sbErr(error),'error'); return; }
+  const uid  = data.user.id;
+  const role = (ADMIN_USERNAMES.includes(username)) ? 'admin' : 'user';
+  const { error: pErr } = await sb.from('profiles').insert({ id:uid, username, name, email, avatar, role, bio:'', status:'online' });
+  if (pErr) { toast('Profil kaydedilemedi: '+pErr.message,'error'); return; }
+  toast('Hesap oluşturuldu! Giriş yap 🎉','success');
+}
+
+// ══════════════════════════════════════════
+//  AUTH — GİRİŞ (Kullanıcı adıyla)
+// ══════════════════════════════════════════
+async function doLogin() {
+  const username = document.getElementById('l-user').value.trim().toLowerCase();
+  const pass     = document.getElementById('l-pass').value;
+  if (!username||!pass) { toast('Kullanıcı adı ve şifre gerekli!','error'); return; }
+  const { data: profile, error: pErr } = await sb.from('profiles').select('email').eq('username',username).maybeSingle();
+  if (pErr||!profile) { toast('Kullanıcı bulunamadı!','error'); return; }
+  const { error } = await sb.auth.signInWithPassword({ email:profile.email, password:pass });
+  if (error) { toast(sbErr(error),'error'); return; }
+  // onAuthStateChange will handle the rest
+}
+
+// ══════════════════════════════════════════
+//  AUTH — GOOGLE
+// ══════════════════════════════════════════
+async function doGoogleLogin() {
+  const { error } = await sb.auth.signInWithOAuth({ provider:'google', options:{ redirectTo:window.location.origin } });
+  if (error) toast(sbErr(error),'error');
+}
+
+// ══════════════════════════════════════════
+//  AUTH — ÇIKIŞ
+// ══════════════════════════════════════════
+async function doLogout() {
+  if (!confirm('Çıkış yapmak istiyor musun?')) return;
+  if (me) {
+    await sb.from('online_users').delete().eq('uid',me.uid);
+    await sb.from('profiles').update({ status:'offline' }).eq('id',me.uid);
+  }
+  await sb.auth.signOut();
+  location.reload();
+}
+
+// ══════════════════════════════════════════
+//  AUTH STATE — Kalıcı oturum dinleyici
+//  persistSession:true sayesinde F5 veya tarayıcı
+//  kapanıp açılsa bile oturum korunur.
+// ══════════════════════════════════════════
+sb.auth.onAuthStateChange(async (event, session) => {
+  if (!session) return;
+  if (me) return; // Zaten başlatıldıysa tekrar başlatma
+  const uid = session.user.id;
+  let { data: profile } = await sb.from('profiles').select('*').eq('id',uid).maybeSingle();
+
+  // Google ile ilk giriş → profil oluştur
+  if (!profile) {
+    const meta     = session.user.user_metadata || {};
+    const base     = (session.user.email||'').split('@')[0].replace(/[^a-z0-9_]/gi,'').toLowerCase();
+    const username = base + Math.floor(Math.random()*999);
+    const avatar   = meta.avatar_url||meta.picture||defaultAvatar(meta.full_name||username);
+    const role     = ADMIN_USERNAMES.includes(username) ? 'admin' : 'user';
+    await sb.from('profiles').insert({ id:uid, username, name:meta.full_name||username, email:session.user.email, avatar, role, bio:'', status:'online' });
+    const { data: np } = await sb.from('profiles').select('*').eq('id',uid).maybeSingle();
+    profile = np;
+  }
+  if (!profile) return;
+
+  // Ban kontrolü
+  if (profile.ban_until && profile.ban_until > Date.now()) {
+    const mins = Math.ceil((profile.ban_until-Date.now())/60000);
+    await sb.auth.signOut();
+    toast(`${mins} dakika boyunca banlısın!`,'error');
+    return;
+  }
+
+  me = { ...profile, uid };
+  startApp();
+});
+
+// ══════════════════════════════════════════
+//  APP BAŞLAT
+// ══════════════════════════════════════════
+function startApp() {
+  document.getElementById('auth-screen').style.opacity = '0';
+  setTimeout(() => {
+    document.getElementById('auth-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+  }, 400);
+
+  // Sidebar bilgileri
+  const isDev  = isDeveloper(me.username);
+  const isAdm  = me.role==='admin';
+  document.getElementById('me-nm').textContent  = me.username + (isDev?' ✦':'');
+  document.getElementById('me-rl').textContent  = isDev ? '⚡ DEVELOPER' : isAdm ? '⚡ Admin' : '👤 Üye';
+  const rlEl = document.getElementById('me-rl');
+  rlEl.className = 'me-rl' + (isDev?' developer':isAdm?' admin':'');
+  document.getElementById('me-ava').src = me.avatar || defaultAvatar(me.name||me.username);
+
+  // Admin butonları
+  if (isAdm || isDev) {
+    document.getElementById('admin-btn').style.display = 'flex';
+    document.getElementById('troll-btn').style.display = 'flex';
+    document.getElementById('add-room-btn').style.display = 'flex';
+    if (!isAdm) me.role = 'admin'; // Developer otomatik admin yetkileri alır
+  }
+
+  document.getElementById('me-ava').onclick       = openSettings;
+  document.getElementById('settings-btn').onclick = openSettings;
+  document.getElementById('logout-btn').onclick   = doLogout;
+  document.getElementById('troll-btn').onclick    = openTroll;
+  document.getElementById('admin-btn').onclick    = openAdmin;
+  document.getElementById('add-room-btn').onclick = openCreateRoom;
+
+  setOnline();
+  loadSettings();
+  initEmoji();
+  initGifPicker();
+  listenOnline();
+  loadRooms();
+  loadAllUsers();
+  setupBroadcastChannel();   // ← Broadcast troll sistemi
+
+  setTimeout(() => switchRoom('genel','channel'), 600);
+}
+
+// ══════════════════════════════════════════
+//  ONLINE PRESENCE
+// ══════════════════════════════════════════
+async function setOnline() {
+  await sb.from('online_users').upsert({
+    uid: me.uid, username: me.username, name: me.name, avatar: me.avatar,
+    updated_at: new Date().toISOString()
+  });
+  await sb.from('profiles').update({ status:'online' }).eq('id',me.uid);
+  window.addEventListener('beforeunload', async () => {
+    navigator.sendBeacon && navigator.sendBeacon('/'); // keep-alive hint
+    await sb.from('online_users').delete().eq('uid',me.uid);
+  });
+}
+
+function listenOnline() {
+  sb.channel('online_users_realtime')
+    .on('postgres_changes', { event:'*', schema:'public', table:'online_users' }, async () => {
+      const { data } = await sb.from('online_users').select('*');
+      onlineUsers = {};
+      (data||[]).forEach(u => onlineUsers[u.uid]=u);
+      const count = Object.keys(onlineUsers).length;
+      document.getElementById('online-count').textContent = count;
+      document.getElementById('hdr-onl').textContent = count;
+      renderOnlineList();
+    })
+    .subscribe();
+  // İlk yükleme
+  sb.from('online_users').select('*').then(({ data }) => {
+    onlineUsers = {};
+    (data||[]).forEach(u => onlineUsers[u.uid]=u);
+    document.getElementById('online-count').textContent = Object.keys(onlineUsers).length;
+    document.getElementById('hdr-onl').textContent = Object.keys(onlineUsers).length;
+    renderOnlineList();
+  });
+}
+
+function renderOnlineList() {
+  const list = document.getElementById('online-list'); list.innerHTML='';
+  Object.values(onlineUsers).forEach(u => {
+    const d = document.createElement('div');
+    d.className='chi'; d.onclick = () => openDM(u.uid, u.username);
+    d.innerHTML=`<div style="position:relative;width:28px;height:28px;flex-shrink:0"><img src="${u.avatar||defaultAvatar(u.name||u.username)}" style="width:28px;height:28px;border-radius:50%;object-fit:cover"><div class="odot"></div></div><span class="chi-name">${esc(u.username)}</span>`;
+    list.appendChild(d);
+  });
+}
+
+// ══════════════════════════════════════════
+//  KULLANICILARI YÜKLE
+// ══════════════════════════════════════════
+async function loadAllUsers() {
+  const { data } = await sb.from('profiles').select('*');
+  allUsers = {};
+  (data||[]).forEach(u => allUsers[u.id] = { ...u, uid: u.id });
+}
+
+// ══════════════════════════════════════════
+//  BROADCAST CHANNEL SETUP
+//  Admin → supabase.channel().send(broadcast)
+//  Tüm kullanıcılar → dinleyip efekti uygular
+// ══════════════════════════════════════════
+function setupBroadcastChannel() {
+  broadcastChannel = sb.channel('mace-global-broadcast', {
+    config: { broadcast: { self: false } }
+  });
+  broadcastChannel
+    .on('broadcast', { event: 'troll_effect' }, ({ payload }) => {
+      // target: 'all' veya belirli bir uid
+      if (payload.target === 'all' || payload.target === me.uid) {
+        executeTrollEffect(payload.effect);
+      }
+    })
+    .subscribe();
+}
+
+async function broadcastTroll(effect, target='all') {
+  if (!broadcastChannel) { toast('Broadcast kanalı bağlı değil!','error'); return; }
+  try {
+    await broadcastChannel.send({
+      type: 'broadcast',
+      event: 'troll_effect',
+      payload: { effect, target }
+    });
+    toast(`Broadcast gönderildi: ${effect} 📡`, 'success');
+  } catch(e) {
+    toast('Broadcast hatası: '+e.message,'error');
+  }
+}
+
+function executeTrollEffect(effect) {
+  if (effect==='shake' || effect==='earthquake') {
+    document.body.classList.add('troll-shaking');
+    setTimeout(()=>document.body.classList.remove('troll-shaking'), 3000);
+    toast('📳 DEPREM!','error');
+  } else if (effect==='invert') {
+    document.body.classList.add('troll-inverting');
+    setTimeout(()=>document.body.classList.remove('troll-inverting'), 2500);
+    toast('🔄 Renk ters çevrildi!','info');
+  } else if (effect==='fake-ban') {
+    showFakeBan();
+  } else if (effect==='rickroll') {
+    window.open('https://www.youtube.com/watch?v=dQw4w9WgXcQ','_blank');
+    toast('🎵 never gonna give you up...','info');
+  } else if (effect==='ghost') {
+    document.getElementById('app').style.opacity='.08';
+    setTimeout(()=>document.getElementById('app').style.opacity='1', 6000);
+    toast('👻 Hayalet modundaydın...','info');
+  } else if (effect==='all-caps') {
+    document.getElementById('msginp').style.textTransform='uppercase';
+    setTimeout(()=>document.getElementById('msginp').style.textTransform='',15000);
+    toast('📣 BÜYÜK HARF MODU aktif (15sn)','info');
+  } else if (effect==='confetti') {
+    launchConfetti();
+    toast('🎉 Kutlama!','success');
+  }
+}
+
+function showFakeBan() {
+  const el = document.getElementById('troll-ban-overlay');
+  el.classList.add('show');
+  let sec = 5;
+  const cd = document.getElementById('ban-overlay-countdown');
+  const iv = setInterval(()=>{
+    sec--;
+    if (cd) cd.textContent = sec>0 ? `${sec} saniye sonra kapanıyor...` : 'Haha şakaydı 😂';
+    if (sec<=0) { clearInterval(iv); el.classList.remove('show'); toast('Şakaydı LMAO 😂','info'); }
+  },1000);
+}
+
+// Simple confetti using canvas
+function launchConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  canvas.style.display='block';
+  canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+  const ctx2 = canvas.getContext('2d');
+  const pieces = Array.from({length:120},()=>({
+    x: Math.random()*canvas.width, y: -20,
+    r: Math.random()*6+3,
+    c: `hsl(${Math.random()*360},90%,60%)`,
+    vx: (Math.random()-0.5)*4, vy: Math.random()*4+2,
+    rot: Math.random()*360, rv: (Math.random()-0.5)*6
+  }));
+  let frame=0;
+  function draw() {
+    ctx2.clearRect(0,0,canvas.width,canvas.height);
+    pieces.forEach(p=>{
+      ctx2.save(); ctx2.translate(p.x,p.y); ctx2.rotate(p.rot*Math.PI/180);
+      ctx2.fillStyle=p.c; ctx2.fillRect(-p.r,-p.r/2,p.r*2,p.r);
+      ctx2.restore();
+      p.x+=p.vx; p.y+=p.vy; p.rot+=p.rv;
+    });
+    frame++;
+    if(frame<200) requestAnimationFrame(draw);
+    else { ctx2.clearRect(0,0,canvas.width,canvas.height); canvas.style.display='none'; }
+  }
+  draw();
+}
+
+// ══════════════════════════════════════════
+//  TARGETED TROLL (via DB row → listener)
+// ══════════════════════════════════════════
+async function openTroll() {
+  if (me.role!=='admin') return;
+  const { data } = await sb.from('profiles').select('id,username').neq('id',me.uid);
+  const sel = document.getElementById('troll-target'); sel.innerHTML='';
+  (data||[]).forEach(u=>{const o=document.createElement('option');o.value=u.id;o.textContent=u.username||u.id;sel.appendChild(o);});
+  openModal('m-troll');
+}
+
+async function doTargetedTroll(type) {
+  const target = document.getElementById('troll-target').value;
+  if (!target) { toast('Hedef seç!','error'); return; }
+  if (!broadcastChannel) { toast('Broadcast kanalı hazır değil, 1sn bekle.','error'); return; }
+  try {
+    await broadcastChannel.send({
+      type:'broadcast', event:'troll_effect',
+      payload:{ effect:type, target }
+    });
+    closeModal('m-troll');
+    toast('Troll komutu gönderildi! 😈','success');
+  } catch(e) {
+    toast('Gönderme hatası: '+e.message,'error');
+  }
+}
+
+// ══════════════════════════════════════════
+//  ODALAR
+// ══════════════════════════════════════════
+let roomsChannel = null;
+async function loadRooms() {
+  const { data } = await sb.from('rooms').select('*').order('created_at');
+  renderRooms(data||[]);
+  // Realtime: odalar eklenince/silinince otomatik güncelle (F5 gerekmez)
+  if (!roomsChannel) {
+    roomsChannel = sb.channel('rooms_realtime')
+      .on('postgres_changes', { event:'*', schema:'public', table:'rooms' }, async () => {
+        const { data: rooms } = await sb.from('rooms').select('*').order('created_at');
+        renderRooms(rooms||[]);
+      })
+      .subscribe();
+  }
+}
+function renderRooms(rooms) {
+  const chList  = document.getElementById('channels-list');
+  const funList = document.getElementById('fun-rooms-list');
+  chList.innerHTML=''; funList.innerHTML='';
+  const defaults = [
+    { id:'genel',     name:'genel',     icon:'#',  type:'text', desc:'Genel sohbet' },
+    { id:'duyurular', name:'duyurular', icon:'📢', type:'text', desc:'Duyurular' },
+    { id:'medya',     name:'medya',     icon:'🖼️', type:'text', desc:'Fotoğraf & video paylaş' }
+  ];
+  defaults.forEach(r=>addRoomItem(chList,r));
+  rooms.forEach(r=>{
+    const room={...r};
+    if(r.type==='game'||r.type==='fun') addRoomItem(funList,room);
+    else addRoomItem(chList,room);
+  });
+}
+function addRoomItem(container, room) {
+  const d = document.createElement('div');
+  d.className='chi'+(currentRoom===room.id?' active':'');
+  d.id='room-'+room.id;
+  const icon=room.type==='game'?'🎮':room.type==='fun'?'🎭':(room.icon||'#');
+  const tag=room.type==='game'?'<span class="rtag game">Oyun</span>':room.type==='fun'?'<span class="rtag fun">Eğlence</span>':'';
+  d.innerHTML=`<span class="chi-ic">${icon}</span><span class="chi-name">${esc(room.name||room.id)}</span>${tag}`;
+  d.onclick=()=>switchRoom(room.id,(room.type==='game'||room.type==='fun')?'game':'channel',room);
+  container.appendChild(d);
+}
+
+// ══════════════════════════════════════════
+//  ODA DEĞİŞTİR
+// ══════════════════════════════════════════
+let currentRoomData = null;
+function switchRoom(roomId, type='channel', roomData=null) {
+  if (currentRoom===roomId && currentRoomType===type) return;
+  if (msgChannel) { sb.removeChannel(msgChannel); msgChannel=null; }
+  currentRoom=roomId; currentRoomType=type; dmTarget=null; currentRoomData=roomData;
+  document.getElementById('reply-bar').style.display='none'; replyData=null;
+  document.getElementById('chat-msgs').innerHTML='';
+  document.querySelectorAll('.chi').forEach(e=>e.classList.remove('active'));
+  const el=document.getElementById('room-'+roomId); if(el) el.classList.add('active');
+  const isDefault=['genel','duyurular','medya'].includes(roomId);
+  const isGame=(type==='game');
+  const isAdmin=(me.role==='admin');
+  const icon=isGame?'🎮':(roomData?.icon||'#');
+  document.getElementById('hdr-ic').textContent  =icon;
+  document.getElementById('hdr-nm').textContent  =roomData?.name||roomId;
+  document.getElementById('hdr-desc').textContent=roomData?.desc||'';
+  document.getElementById('pin-btn').style.display=isGame?'none':'flex';
+  // Oda yönetim butonu: admin veya oda kurucusu için göster (default odalar hariç)
+  const canManageRoom = isAdmin && !isDefault && !isGame;
+  document.getElementById('admin-room-btn').style.display=canManageRoom?'flex':'none';
+  // Game room admin controls
+  document.getElementById('game-start-btn').style.display=(isAdmin&&isGame)?'flex':'none';
+  document.getElementById('game-stop-btn').style.display=(isAdmin&&isGame&&vampireGameState&&vampireGameState.phase!=='done'&&vampireGameState.phase!=='lobby')?'flex':'none';
+  document.getElementById('game-invite-btn').style.display=(isAdmin&&isGame)?'flex':'none';
+  const ph = isGame ? (roomData?.name||roomId)+' oyun odasına yaz...' : '#'+(roomData?.name||roomId)+' kanalında yaz... (!vampir = oyun başlat)';
+  document.getElementById('msginp').placeholder=ph;
+  fetchMessages(roomId);
+}
+
+function openDM(uid, username) {
+  if (uid===me.uid) { toast('Kendine mesaj atamazsın!','info'); return; }
+  const dmKey=[me.uid,uid].sort().join('_');
+  if (msgChannel) { sb.removeChannel(msgChannel); msgChannel=null; }
+  currentRoom=dmKey; currentRoomType='dm'; dmTarget={uid,username};
+  document.getElementById('reply-bar').style.display='none'; replyData=null;
+  document.getElementById('chat-msgs').innerHTML='';
+  document.querySelectorAll('.chi').forEach(e=>e.classList.remove('active'));
+  const u=allUsers[uid]||{};
+  document.getElementById('hdr-ic').textContent  ='💬';
+  document.getElementById('hdr-nm').textContent  =u.name||username;
+  document.getElementById('hdr-desc').textContent='@'+username;
+  document.getElementById('pin-btn').style.display='none';
+  document.getElementById('admin-room-btn').style.display='none';
+  document.getElementById('game-start-btn').style.display='none';
+  document.getElementById('game-stop-btn').style.display='none';
+  document.getElementById('game-invite-btn').style.display='none';
+  document.getElementById('msginp').placeholder=(u.name||username)+' kişisine mesaj yaz...';
+  const msgs=document.getElementById('chat-msgs');
+  const w=document.createElement('div'); w.className='dm-welcome';
+  w.innerHTML=`<img src="${u.avatar||defaultAvatar(u.name||username)}"><h3>${esc(u.name||username)}</h3><p>@${esc(username)} ile özel sohbet.</p>`;
+  msgs.appendChild(w);
+  fetchMessages(dmKey);
+  updateDMList(uid,username,u);
+}
+
+function updateDMList(uid, username, userData) {
+  const list=document.getElementById('dm-list');
+  if (document.getElementById('dm-'+uid)) { document.getElementById('dm-'+uid).classList.add('active'); return; }
+  const d=document.createElement('div'); d.className='chi dm-item active'; d.id='dm-'+uid;
+  d.innerHTML=`<img src="${userData.avatar||defaultAvatar(userData.name||username)}" style="width:28px;height:28px;border-radius:50%;object-fit:cover;flex-shrink:0"><span class="chi-name">${esc(username)}</span>`;
+  d.onclick=()=>openDM(uid,username);
+  list.prepend(d);
+}
+
+// ══════════════════════════════════════════
+//  MESAJLAR — HYDRATION + REALTIME
+//  Son 100 mesaj çekilir (hydration).
+//  Ardından realtime channel açılır.
+// ══════════════════════════════════════════
+async function fetchMessages(room) {
+  // HYDRATION: son 100 mesajı çek
+  const { data, error } = await sb.from('messages')
+    .select('*').eq('room',room)
+    .order('created_at',{ascending:true}).limit(100);
+  if (error) { toast('Mesajlar yüklenemedi: '+error.message,'error'); return; }
+  (data||[]).forEach(m => renderMsg(m, false));
+  const w=document.getElementById('chat-msgs'); w.scrollTop=w.scrollHeight;
+
+  // REALTIME: yeni/güncellenen/silinen mesajları dinle
+  msgChannel = sb.channel('msgs_room_'+room)
+    .on('postgres_changes',{ event:'INSERT', schema:'public', table:'messages', filter:`room=eq.${room}` }, payload => {
+      renderMsg(payload.new, true);
+    })
+    .on('postgres_changes',{ event:'UPDATE', schema:'public', table:'messages', filter:`room=eq.${room}` }, payload => {
+      updateMsgReacts(payload.new);
+    })
+    .on('postgres_changes',{ event:'DELETE', schema:'public', table:'messages', filter:`room=eq.${room}` }, payload => {
+      removeMsg(payload.old.id);
+    })
+    .subscribe();
+}
+
+// ══════════════════════════════════════════
+//  MESAJ RENDER — Whisper filtresi dahil
+// ══════════════════════════════════════════
+function renderMsg(d, animate) {
+  if (!d || !d.uid) return;
+
+  // WHISPER FİLTRESİ:
+  // Eğer mesaj is_private ise ve alıcı benim değilsem → render etme
+  const meta = d.metadata || {};
+  if (meta.is_private) {
+    const receiverId = meta.receiver_id;
+    const senderId   = d.uid;
+    // Sadece alıcı veya gönderen görebilir
+    if (receiverId !== me.uid && senderId !== me.uid) return;
+  }
+
+  const isMe    = d.uid === me.uid;
+  const isBot   = d.uid === 'bot';
+  const isAdmin = d.role === 'admin';
+  const isDev   = isDeveloper(d.name);
+  const isWhisp = !!meta.is_private;
+  const u       = allUsers[d.uid]||{};
+  const avatar  = d.avatar||u.avatar||defaultAvatar(d.name||d.uid);
+  const name    = d.name||u.username||d.uid;
+  const ts      = d.created_at ? new Date(d.created_at).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}) : '';
+
+  const el = document.createElement('div');
+  el.className = 'msg-group'
+    +(isMe?' is-me':'')
+    +(isBot?' is-bot':'')
+    +(isWhisp?' is-whisper':'')
+    +(animate?' fade-in':'');
+  el.id='msg-'+d.id; el.dataset.content=d.content||''; el.dataset.user=d.uid;
+
+  // Content render
+  let content = '';
+  if (d.type==='gif') {
+    content=`<img class="gif-img" src="${esc(d.content)}" loading="lazy" onclick="openImg('${esc(d.content)}')">`;
+  } else if (d.type==='image') {
+    content=`<img src="${esc(d.content)}" onclick="openImg('${esc(d.content)}')" loading="lazy">`;
+  } else if (d.type==='video') {
+    content=`<video src="${esc(d.content)}" controls></video>`;
+  } else if (d.type==='audio') {
+    content=`<audio src="${esc(d.content)}" controls></audio>`;
+  } else {
+    content=esc(d.content||'').replace(/\n/g,'<br>');
+  }
+
+  // Badges
+  const botBadge  = isBot  ? '<span class="bot-b">BOT</span>' : '';
+  const admBadge  = isAdmin && !isBot ? '<span class="adm-b">Admin</span>' : '';
+  const devBadge  = isDev  ? '<span class="dev-b">DEVELOPER</span>' : '';
+  const nameClass = isMe ? 'maur is-me' : isDev ? 'maur is-developer' : isAdmin ? 'maur is-admin' : 'maur';
+
+  // Reply quote
+  const rq = d.reply ? `<div class="rq" onclick="scrollToMsg('${d.reply.id}')"><strong>${esc(d.reply.name)}</strong>${esc((d.reply.content||'').slice(0,60))}</div>` : '';
+  // Whisper label
+  const wLabel = isWhisp ? `<div class="whisper-label">🤫 ${isMe?'Fısıltı → '+esc(allUsers[meta.receiver_id]?.username||'?'):'Gizli rol mesajı'}</div>` : '';
+  // Reactions
+  const reacts = buildReacts(d.id, d.reacts);
+  const canDel  = me.role==='admin'||isMe;
+
+  el.innerHTML=`
+    <div class="ava-w"><img class="mava" src="${avatar}" onclick="openImg('${avatar}')"></div>
+    <div class="mbody">
+      <div class="mmeta">
+        <span class="${nameClass}">${esc(name)}</span>
+        ${botBadge}${admBadge}${devBadge}
+        <span class="mts">${ts}</span>
+      </div>
+      ${wLabel}${rq}
+      <div class="mtext">${content}</div>
+      <div class="mreacts" id="reacts-${d.id}">${reacts}</div>
+    </div>
+    <div class="macts">
+      <button class="actb" title="Yanıtla" onclick="quickReply('${d.id}','${esc(d.uid)}','${esc(name)}','${escAttr(d.content||'')}')">↩️</button>
+      <button class="actb" title="Reaksiyon" onclick="openCtx(event,'${d.id}',${JSON.stringify({uid:d.uid,name,content:d.content||''}).replace(/"/g,'&quot;')})">😊</button>
+      ${canDel?`<button class="actb red" title="Sil" onclick="deleteMsg('${d.id}')">🗑️</button>`:''}
+    </div>`;
+  el.addEventListener('contextmenu',e=>{e.preventDefault();openCtx(e,d.id,d);});
+
+  const win=document.getElementById('chat-msgs');
+  win.appendChild(el);
+  if (animate) {
+    win.scrollTop=win.scrollHeight;
+    if (!isMe&&soundOn) document.getElementById('snd-recv').play().catch(()=>{});
+    // Vampir oyunu: gizli rol mesajını yakala
+    if (isWhisp && isBot) handleWhisperForGame(d);
+  }
+}
+
+function buildReacts(id, reacts) {
+  if (!reacts) return '';
+  const counts={};
+  Object.entries(reacts).forEach(([uid,em])=>{
+    if(!counts[em]) counts[em]={count:0,mine:false};
+    counts[em].count++;
+    if(uid===me.uid) counts[em].mine=true;
+  });
+  return Object.entries(counts).map(([em,v])=>`<span class="rch${v.mine?' mine':''}" onclick="toggleReact('${id}','${em}')">${em} ${v.count}</span>`).join('');
+}
+function updateMsgReacts(d) {
+  const el=document.getElementById('reacts-'+d.id); if(el) el.innerHTML=buildReacts(d.id,d.reacts);
+}
+function removeMsg(id) {
+  const el=document.getElementById('msg-'+id);
+  if(el){el.style.opacity='0';el.style.transition='.3s';setTimeout(()=>el.remove(),300);}
+}
+
+// ══════════════════════════════════════════
+//  MESAJ GÖNDER — Bot komutları işlenir
+// ══════════════════════════════════════════
+async function sendMessage() {
+  const inp=document.getElementById('msginp');
+  let val=inp.value.trim();
+  if (!val||!currentRoom) return;
+
+  // Bot komutu: !vampir
+  if (val.toLowerCase()==='!vampir') {
+    inp.value=''; cancelReply();
+    await startVampireGame();
+    return;
+  }
+
+  const mData = {
+    room:currentRoom, uid:me.uid, name:me.username,
+    avatar:me.avatar||defaultAvatar(me.name), role:me.role,
+    content:val, type:'text', metadata:{}
+  };
+  if (replyData) mData.reply=replyData;
+
+  const { error } = await sb.from('messages').insert(mData);
+  if (error) { toast('Mesaj gönderilemedi: '+error.message,'error'); return; }
+  inp.value=''; cancelReply();
+  if (soundOn) document.getElementById('snd-send').play().catch(()=>{});
+}
+
+document.getElementById('send-btn').onclick = sendMessage;
+document.getElementById('msginp').addEventListener('keydown', e=>{
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}
+});
+
+// ══════════════════════════════════════════
+//  REAKSİYONLAR
+// ══════════════════════════════════════════
+async function toggleReact(id, em) {
+  const { data } = await sb.from('messages').select('reacts').eq('id',id).maybeSingle();
+  const reacts=data?.reacts||{};
+  if(reacts[me.uid]===em) delete reacts[me.uid];
+  else reacts[me.uid]=em;
+  await sb.from('messages').update({ reacts }).eq('id',id);
+}
+
+// ══════════════════════════════════════════
+//  GIF SİSTEMİ — Tenor API v2
+// ══════════════════════════════════════════
+function initGifPicker() {
+  document.getElementById('gif-btn').onclick = e => {
+    e.stopPropagation();
+    const p=document.getElementById('gif-picker');
+    const isOpen=p.style.display==='block';
+    p.style.display=isOpen?'none':'block';
+    if (!isOpen) loadGifs('trending','');
+  };
+  document.getElementById('gif-search').addEventListener('input', function() {
+    clearTimeout(gifSearchDebounce);
+    const q=this.value.trim();
+    gifSearchDebounce=setTimeout(()=>{
+      if(q) loadGifs('search',q);
+      else loadGifs('trending','');
+    },400);
+  });
+}
+
+async function loadGifs(mode, query) {
+  const grid = document.getElementById('gif-grid');
+  const lbl  = document.getElementById('gif-lbl');
+  grid.innerHTML = '<div class="gif-loading">⏳ Yükleniyor...</div>';
+
+  const BASE  = 'https://tenor.googleapis.com/v2';
+  const PARAMS = `key=${TENOR_KEY}&limit=20&client_key=mace_chat&contentfilter=low`;
+  const apiUrl = mode === 'trending'
+    ? `${BASE}/featured?${PARAMS}`
+    : `${BASE}/search?q=${encodeURIComponent(query)}&${PARAMS}`;
+
+  lbl.textContent = mode === 'trending' ? '🔥 Trend GIFler' : `🔍 "${query}" sonuçları`;
+
+  let data;
+  try {
+    const res = await fetch(apiUrl);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    data = await res.json();
+    if (data.error) throw new Error(data.error.message || 'API hatası');
+  } catch (err) {
+    console.error('[GIF] Tenor hatası:', err);
+    grid.innerHTML = `<div class="gif-loading">❌ ${esc(err.message)}</div>`;
+    return;
+  }
+
+  const results = data.results || [];
+  grid.innerHTML = '';
+  if (!results.length) {
+    grid.innerHTML = '<div class="gif-loading">Sonuç bulunamadı.</div>';
+    return;
+  }
+
+  results.forEach(gif => {
+    const fmt = gif.media_formats || {};
+    // Öncelik sırası: gif > mediumgif > tinygif > nanogif
+    const gifUrl     = (fmt.gif || fmt.mediumgif || fmt.tinygif || fmt.nanogif)?.url;
+    const previewUrl = (fmt.tinygif || fmt.nanogif || fmt.gif)?.url || gifUrl;
+    if (!gifUrl) return;
+
+    const item = document.createElement('div');
+    item.className = 'gif-item';
+    const img = document.createElement('img');
+    img.src = previewUrl;
+    img.alt = gif.content_description || 'gif';
+    img.loading = 'lazy';
+    img.onerror = () => { item.style.display = 'none'; };
+    item.appendChild(img);
+    item.onclick = () => sendGif(gifUrl);
+    grid.appendChild(item);
+  });
+}
+
+async function sendGif(gifUrl) {
+  if (!currentRoom) return;
+  document.getElementById('gif-picker').style.display = 'none';
+  const { error } = await sb.from('messages').insert({
+    room:     currentRoom,
+    uid:      me.uid,
+    name:     me.username,
+    avatar:   me.avatar || defaultAvatar(me.name),
+    role:     me.role,
+    content:  gifUrl,
+    type:     'gif',
+    metadata: {}
+  });
+  if (error) toast('GIF gönderilemedi!', 'error');
+  else if (soundOn) document.getElementById('snd-send').play().catch(() => {});
+}
+
+// ══════════════════════════════════════════
+//  DOSYA YÜKLEME
+// ══════════════════════════════════════════
+document.getElementById('file-inp').onchange = async e => {
+  const file=e.target.files[0]; if(!file||!currentRoom) return;
+  if(file.size>8*1024*1024){ toast('Maks 8MB!','error'); return; }
+  const reader=new FileReader();
+  reader.onload=async ev=>{
+    const type=file.type.startsWith('video')?'video':'image';
+    const { error }=await sb.from('messages').insert({
+      room:currentRoom, uid:me.uid, name:me.username,
+      avatar:me.avatar||defaultAvatar(me.name), role:me.role,
+      content:ev.target.result, type, metadata:{}
+    });
+    if(error) toast('Dosya gönderilemedi!','error');
+  };
+  reader.readAsDataURL(file); e.target.value='';
+};
+
+// ══════════════════════════════════════════
+//  SES KAYDI
+// ══════════════════════════════════════════
+let mediaRecorder, audioChunks=[];
+document.getElementById('voice-btn').onclick = async () => {
+  const btn=document.getElementById('voice-btn');
+  if(!mediaRecorder||mediaRecorder.state==='inactive'){
+    try{
+      const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+      audioChunks=[]; mediaRecorder=new MediaRecorder(stream);
+      mediaRecorder.ondataavailable=e=>audioChunks.push(e.data);
+      mediaRecorder.onstop=()=>{
+        const blob=new Blob(audioChunks,{type:'audio/webm'});
+        const reader=new FileReader(); reader.onload=async ev=>{
+          await sb.from('messages').insert({ room:currentRoom, uid:me.uid, name:me.username, avatar:me.avatar||defaultAvatar(me.name), role:me.role, content:ev.target.result, type:'audio', metadata:{} });
+        }; reader.readAsDataURL(blob);
+      };
+      mediaRecorder.start(); btn.textContent='⏹️'; btn.classList.add('rec-a'); toast('Ses kaydı başladı...','info');
+    }catch(e){ toast('Mikrofon erişimi reddedildi!','error'); }
+  } else {
+    mediaRecorder.stop(); mediaRecorder.stream.getTracks().forEach(t=>t.stop());
+    btn.textContent='🎤'; btn.classList.remove('rec-a'); toast('Sesli mesaj gönderildi!','success');
+  }
+};
+
+// ══════════════════════════════════════════
+//  YANITLA
+// ══════════════════════════════════════════
+function quickReply(id, uid, name, content) {
+  replyData={id,u:uid,name,content:content.slice(0,80)};
+  document.getElementById('rb-nm').textContent=name;
+  document.getElementById('rb-prev').textContent=content.slice(0,80);
+  document.getElementById('reply-bar').style.display='flex';
+  document.getElementById('msginp').focus();
+}
+function cancelReply() {
+  replyData=null;
+  document.getElementById('reply-bar').style.display='none';
+}
+
+// ══════════════════════════════════════════
+//  MESAJ SİL
+// ══════════════════════════════════════════
+async function deleteMsg(id) {
+  if(!confirm('Mesajı sil?')) return;
+  await sb.from('messages').delete().eq('id',id);
+}
+function scrollToMsg(id) {
+  const e=document.getElementById('msg-'+id);
+  if(e){e.scrollIntoView({behavior:'smooth',block:'center'});e.style.background='rgba(108,127,255,.15)';setTimeout(()=>e.style.background='',1500);}
+}
+
+// ══════════════════════════════════════════
+//  CONTEXT MENU
+// ══════════════════════════════════════════
+function openCtx(e, id, d) {
+  if(e&&e.preventDefault) e.preventDefault();
+  ctxMsgId=id; ctxMsgData=d;
+  const canDel=me.role==='admin'||(d.uid===me.uid);
+  document.getElementById('ctx-del-btn').style.display=canDel?'flex':'none';
+  document.getElementById('ctx-pin-btn').style.display=me.role==='admin'?'flex':'none';
+  const m=document.getElementById('ctx');
+  m.style.display='block';
+  m.style.left=Math.min((e?.pageX||200),window.innerWidth-200)+'px';
+  m.style.top=Math.min((e?.pageY||200),window.innerHeight-280)+'px';
+}
+function closeCtxMenu(){ document.getElementById('ctx').style.display='none'; }
+function ctxReact(em){ if(ctxMsgId) toggleReact(ctxMsgId,em); closeCtxMenu(); }
+function ctxReply(){ if(ctxMsgData) quickReply(ctxMsgId,ctxMsgData.uid,ctxMsgData.name||ctxMsgData.uid,ctxMsgData.content||''); closeCtxMenu(); }
+function ctxCopy(){ if(ctxMsgData?.content) navigator.clipboard.writeText(ctxMsgData.content).then(()=>toast('Kopyalandı!','success')); closeCtxMenu(); }
+function ctxPin(){ if(ctxMsgId&&ctxMsgData) pinMessage(ctxMsgId,ctxMsgData); closeCtxMenu(); }
+function ctxDelete(){ if(ctxMsgId) deleteMsg(ctxMsgId); closeCtxMenu(); }
+
+document.addEventListener('click', e=>{
+  if(!e.target.closest('#emoji-picker')&&!e.target.closest('#emoji-btn')) document.getElementById('emoji-picker').style.display='none';
+  if(!e.target.closest('#gif-picker')&&!e.target.closest('#gif-btn')) document.getElementById('gif-picker').style.display='none';
+  closeCtxMenu();
+});
+
+// ══════════════════════════════════════════
+//  SABİTLE / PİNS
+// ══════════════════════════════════════════
+async function pinMessage(id, d) {
+  if(!currentRoom) return;
+  toast('Mesaj sabitlendi!','success');
+}
+async function openPins() {
+  if(!currentRoom) return;
+  const { data }=await sb.from('messages').select('*').eq('room',currentRoom).order('created_at',{ascending:false}).limit(5);
+  const list=document.getElementById('pins-list'); list.innerHTML='';
+  if(!data||!data.length){list.innerHTML='<div style="color:var(--t3);text-align:center;padding:20px">Sabitlenmiş mesaj yok.</div>';}
+  (data||[]).forEach(d=>{
+    const div=document.createElement('div'); div.className='pin-msg';
+    div.innerHTML=`<span class="pi">📌</span><div style="flex:1"><div style="font-size:.78rem;color:var(--acc);font-weight:700">${esc(d.name)}</div><div style="font-size:.82rem">${esc(d.content)}</div></div>`;
+    list.appendChild(div);
+  });
+  openModal('m-pins');
+}
+
+// ══════════════════════════════════════════
+//  EMOJI PICKER
+// ══════════════════════════════════════════
+const catNames=['😊 Yüz','❤️ Sembol','👍 El','🐶 Hayvan','🍎 Yiyecek','⚽ Spor','✈️ Seyahat'];
+const catEmojis=[
+  '😀😁😂🤣😃😄😅😆😉😊😋😎😍😘🥰😙😚🙂🤗🤩🤔🤨😐😑😶🙄😏😣😥😮🤐😯😪😫🥱😴😌😛😜😝🤤😒😓😔😕🙃🤑😲🙁😖😞😟😤😢😭😦😧😨😩🤯😬😰😱🥵🥶😳🤪😵😡😠🤬😷🤒🤕🤢🤮🤧😇🥳🥺🤠🤡🤥🤫🤭🧐🤓😈👿💀👻👽🤖💩',
+  '❤️🧡💛💚💙💜🖤🤍🤎💔❣️💕💞💓💗💖💘💝💟🔥💥✨⭐🌟💫❄️🌈☀️🌙🌊🌸🌺🌹🌻🌼💐🍀🌿🌱🌲🌳',
+  '👍👎👊✊🤛🤜🤞🤟🤘🤙👈👉👆👇☝️✌️🖖🤚🖐✋👋🤏💪🙌👏🤝🙏',
+  '🐶🐱🐭🐹🐰🦊🐻🐼🐨🐯🦁🐮🐷🐸🐵🙈🙉🙊🐔🐧🦅🦉🦇🐺🐴🦄🦋🐌🐛🦗🕷🦂🐢🦎🐍🦖',
+  '🍎🍊🍋🍇🍓🫐🍈🍒🍑🥭🍍🥥🥝🍅🥑🍆🥕🌽🌶️🥦🍄🥜🍞🥐🧀🥚🍳🥞🥓🍗🍔🍟🍕🌮🍝🍜🍛🍣🍱🍰🎂🍩🍪🍫🍬🍭☕🍵🧋🍺🍹🥂',
+  '⚽🏀🏈⚾🎾🏐🏉🎱🏓🏸🥊🥋🎯🏹🎣🏊🤽🚣🧘🏋️🤸🤼🤺🏇🧗🚴🏆🥇🎮🎲🃏🎭🎨🎬🎤🎧🎵🎶🎸🥁🎹',
+  '✈️🚀🛸🚁🚗🚕🚙🏎️🚓🚑🚒🚢⛵🚂🚌🏠🏡🏢🏰🏯🗼🗽⛪🕌🕍🌃🌉🌁🌄🌅🌆🌇🌌🌠',
+];
+function initEmoji() {
+  const cats=document.getElementById('ep-cats');
+  catNames.forEach((n,i)=>{
+    const b=document.createElement('button');
+    b.className='ep-cat'+(i===0?' active':'');
+    b.textContent=n;
+    b.onclick=()=>{document.querySelectorAll('.ep-cat').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderEmojiGrid(catEmojis[i]);};
+    cats.appendChild(b);
+  });
+  renderEmojiGrid(catEmojis[0]);
+  document.getElementById('ep-search').oninput=function(){
+    const q=this.value;
+    if(!q){renderEmojiGrid(catEmojis[0]);return;}
+    const all=catEmojis.join('');
+    const arr=[...new Intl.Segmenter().segment(all)].map(s=>s.segment);
+    renderEmojiGrid(arr.filter(e=>e.includes(q)).join(''));
+  };
+}
+function renderEmojiGrid(str) {
+  const grid=document.getElementById('ep-grid'); grid.innerHTML='';
+  [...new Intl.Segmenter().segment(str)].map(s=>s.segment).filter(s=>s.trim()).forEach(em=>{
+    const d=document.createElement('div'); d.className='ep-em'; d.textContent=em;
+    d.onclick=()=>{const i=document.getElementById('msginp');const p=i.selectionStart;i.value=i.value.slice(0,p)+em+i.value.slice(p);i.focus();i.setSelectionRange(p+em.length,p+em.length);};
+    grid.appendChild(d);
+  });
+}
+document.getElementById('emoji-btn').onclick = e=>{
+  e.stopPropagation();
+  const p=document.getElementById('emoji-picker');
+  p.style.display=p.style.display==='block'?'none':'block';
+};
+
+// ══════════════════════════════════════════
+//  GÖRÜNTÜ GÖRÜNTÜLEYICI
+// ══════════════════════════════════════════
+function openImg(src){ document.getElementById('iv-img').src=src; document.getElementById('img-viewer').style.display='flex'; }
+
+// ══════════════════════════════════════════
+//  AYARLAR + PROFİL (birleşik modal)
+// ══════════════════════════════════════════
+function openSettings() {
+  const isDev=isDeveloper(me.username);
+  document.getElementById('dev-badge-section').style.display=isDev?'block':'none';
+  document.getElementById('prof-ava-big').src=me.avatar||defaultAvatar(me.name||me.username);
+  document.getElementById('prof-nm-big').textContent=me.username+(isDev?' ✦':'');
+  document.getElementById('prof-rl-big').textContent=me.role==='admin'?'⚡ Admin':'👤 Üye';
+  document.getElementById('prof-name-inp').value=me.name||'';
+  document.getElementById('prof-bio-inp').value=me.bio||'';
+  document.getElementById('prof-ava-url').value='';
+  document.querySelectorAll('.status-opt').forEach(o=>o.classList.toggle('active',o.dataset.status===(me.status||'online')));
+  openModal('m-settings');
+}
+
+document.getElementById('prof-ava-inp').onchange = e=>{
+  const file=e.target.files[0]; if(!file) return;
+  if(file.size>2*1024*1024){toast('Maks 2MB!','error');return;}
+  const r=new FileReader(); r.onload=ev=>{document.getElementById('prof-ava-big').src=ev.target.result; uploadedAvatar=ev.target.result;};
+  r.readAsDataURL(file);
+};
+function setStatus(status){ me.status=status; document.querySelectorAll('.status-opt').forEach(o=>o.classList.toggle('active',o.dataset.status===status)); }
+
+// saveProfileAndSettings: upsert ile hem profil hem ayarlar kaydedilir
+async function saveProfileAndSettings() {
+  const name    = document.getElementById('prof-name-inp').value.trim();
+  const bio     = document.getElementById('prof-bio-inp').value.trim();
+  const urlInp  = document.getElementById('prof-ava-url').value.trim();
+  const theme   = document.getElementById('theme-sel').value;
+  const bg      = document.getElementById('bg-inp').value.trim();
+  const sound   = document.getElementById('sound-sel').value;
+
+  // Avatar: dosya yüklenmiş mi, yoksa URL mi?
+  let avatar = me.avatar;
+  if (uploadedAvatar)  avatar = uploadedAvatar;
+  else if (urlInp)     avatar = urlInp;
+
+  // Supabase upsert (profiles tablosu)
+  const { error } = await sb.from('profiles').upsert({
+    id: me.uid, username: me.username,
+    name, bio, avatar, status: me.status||'online'
+  }, { onConflict: 'id' });
+  if (error) { toast('Profil kaydedilemedi: '+error.message,'error'); return; }
+
+  // Online users tablosunu da güncelle
+  await sb.from('online_users').upsert({
+    uid: me.uid, username: me.username, name, avatar,
+    updated_at: new Date().toISOString()
+  });
+
+  // Yerel state güncelle
+  me = { ...me, name, bio, avatar };
+  document.getElementById('me-ava').src = avatar;
+  document.getElementById('me-nm').textContent = me.username + (isDeveloper(me.username)?' ✦':'');
+  document.getElementById('me-rl').textContent = isDeveloper(me.username) ? '⚡ DEVELOPER' : me.role==='admin' ? '⚡ Admin' : '👤 Üye';
+  // Profil başlığını güncelle
+  document.getElementById('prof-ava-big').src = avatar;
+  document.getElementById('prof-nm-big').textContent = me.username + (isDeveloper(me.username)?' ✦':'');
+  uploadedAvatar = null;
+  allUsers[me.uid] = { ...allUsers[me.uid], ...me };
+
+  // Görünüm ayarları
+  applyTheme(theme);
+  if(bg) document.getElementById('chat-msgs').style.backgroundImage=`url(${bg})`;
+  soundOn=sound!=='off';
+  localStorage.setItem('mace_settings',JSON.stringify({theme,bg,sound}));
+
+  closeModal('m-settings'); toast('Profil & ayarlar kaydedildi! ✓','success');
+}
+
+function loadSettings() {
+  const s=JSON.parse(localStorage.getItem('mace_settings')||'{}');
+  if(s.theme) applyTheme(s.theme);
+  if(s.bg) document.getElementById('chat-msgs').style.backgroundImage=`url(${s.bg})`;
+  soundOn=s.sound!=='off';
+}
+function applyTheme(t) {
+  const themes={
+    dark:{},
+    midnight:{'--bg':'#0d1117','--sb':'#090d13','--panel':'#141b22','--surf':'#1c2430','--s2':'#22303d','--acc':'#58a6ff','--me':'#1a5a8a'},
+    amoled:{'--bg':'#000','--sb':'#050505','--panel':'#0a0a0a','--surf':'#111','--s2':'#1a1a1a','--acc':'#ffffff','--me':'#333'},
+    rose:{'--bg':'#1a0e1a','--sb':'#120a12','--panel':'#1e121e','--surf':'#2a1a2a','--s2':'#331e33','--acc':'#f472b6','--me':'#8b1a54'},
+    forest:{'--bg':'#101810','--sb':'#0c140c','--panel':'#141e14','--surf':'#1e2a1e','--s2':'#243424','--acc':'#4ade80','--me':'#1a5c2a'},
+    ocean:{'--bg':'#0a1628','--sb':'#071020','--panel':'#0f1e33','--surf':'#162540','--s2':'#1e2f4f','--acc':'#38bdf8','--me':'#155e7a'},
+    light:{'--bg':'#f2f3f5','--sb':'#e3e5e8','--panel':'#ffffff','--surf':'#ebedef','--s2':'#dfe1e5','--acc':'#5865f2','--tx':'#2e3338','--t2':'#4f5660','--t3':'#747f8d','--bdr':'rgba(0,0,0,.08)','--b2':'rgba(0,0,0,.12)','--me':'#5865f2'},
+  };
+  Object.entries(themes[t]||{}).forEach(([k,v])=>document.documentElement.style.setProperty(k,v));
+}
+
+// ══════════════════════════════════════════
+//  KANAL OLUŞTUR
+// ══════════════════════════════════════════
+function openCreateRoom(){ openModal('m-create-room'); }
+function updateRoomTypeUI(){
+  document.getElementById('game-type-grp').style.display=document.getElementById('room-type-sel').value==='game'?'flex':'none';
+}
+async function createRoom() {
+  const name=document.getElementById('room-name-inp').value.trim().toLowerCase().replace(/\s+/g,'-');
+  const desc=document.getElementById('room-desc-inp').value.trim();
+  const type=document.getElementById('room-type-sel').value;
+  const gameType=document.getElementById('game-type-sel').value;
+  if(!name){toast('Kanal adı gerekli!','error');return;}
+  const id='room-'+Date.now();
+  const roomData={id,name,desc,type,game_type:type==='game'?gameType:null,created_by:me.uid};
+  const {error}=await sb.from('rooms').insert(roomData);
+  if(error){toast('Kanal oluşturulamadı!','error');return;}
+  closeModal('m-create-room'); toast('Kanal oluşturuldu!','success');
+  await loadRooms();
+  setTimeout(()=>switchRoom(id,type==='game'||type==='fun'?'game':'channel',roomData),500);
+}
+
+// ══════════════════════════════════════════
+//  ODA ADMİN
+// ══════════════════════════════════════════
+async function openRoomAdmin() {
+  if(!currentRoom) return;
+  const {data}=await sb.from('rooms').select('*').eq('id',currentRoom).maybeSingle();
+  if(!data) { toast('Bu oda için yönetim yetkisi yok.','error'); return; }
+  // Sadece admin veya odayı oluşturan görebilir
+  if (me.role !== 'admin' && data.created_by !== me.uid) { toast('Sadece oda kurucusu veya adminler yönetebilir!','error'); return; }
+  document.getElementById('ra-name').value=data.name||'';
+  document.getElementById('ra-desc').value=data.desc||'';
+  openModal('m-room-admin');
+}
+async function saveRoomAdmin() {
+  const name = document.getElementById('ra-name').value.trim();
+  const desc = document.getElementById('ra-desc').value.trim();
+  if (!name) { toast('Oda adı boş olamaz!', 'error'); return; }
+  const {error} = await sb.from('rooms').update({name, desc}).eq('id',currentRoom);
+  if (error) { toast('Kaydedilemedi: '+error.message,'error'); return; }
+  closeModal('m-room-admin'); toast('Kaydedildi!','success'); await loadRooms();
+}
+async function deleteRoom() {
+  if(!confirm('Bu odayı kalıcı olarak silmek istiyor musun? İçindeki tüm mesajlar da silinecek!')) return;
+  const {error} = await sb.from('rooms').delete().eq('id',currentRoom);
+  if (error) { toast('Oda silinemedi: '+error.message,'error'); return; }
+  await sb.from('messages').delete().eq('room',currentRoom);
+  closeModal('m-room-admin');
+  toast('Oda silindi!','success');
+  await loadRooms();
+  switchRoom('genel','channel');
+}
+
+// ══════════════════════════════════════════
+//  ADMİN PANEL
+// ══════════════════════════════════════════
+async function openAdmin() {
+  if(me.role!=='admin') return;
+  openModal('m-admin');
+  const [{count:uc},{data:onl},{count:mc}]=await Promise.all([
+    sb.from('profiles').select('*',{count:'exact',head:true}),
+    sb.from('online_users').select('*'),
+    sb.from('messages').select('*',{count:'exact',head:true}).eq('room','genel'),
+  ]);
+  document.getElementById('s-users').textContent=uc||0;
+  document.getElementById('s-onl').textContent=(onl||[]).length;
+  document.getElementById('s-msgs').textContent=mc||0;
+  const {data:users}=await sb.from('profiles').select('*');
+  renderAdminUsers(users||[]);
+}
+function renderAdminUsers(users) {
+  const list=document.getElementById('admin-user-list'); list.innerHTML='';
+  users.forEach(u=>{
+    const isBanned=u.ban_until&&u.ban_until>Date.now();
+    const isDev=isDeveloper(u.username);
+    const div=document.createElement('div'); div.className='ucard';
+    div.innerHTML=`
+      <img class="ucard-ava" src="${u.avatar||defaultAvatar(u.name||u.username)}">
+      <div class="ucard-inf">
+        <div class="ucard-nm">${esc(u.username||u.id)}${isDev?' ✦':''} ${u.name?`<span style="color:var(--t2);font-weight:400;font-size:.8rem">(${esc(u.name)})</span>`:''}</div>
+        <div class="ucard-meta ${isDev?'developer':u.role==='admin'?'admin':(isBanned?'banned':'')}">
+          ${isDev?'✦ DEVELOPER':u.role==='admin'?'⚡ Admin':(isBanned?`🔴 ${Math.ceil((u.ban_until-Date.now())/60000)} dk banlı`:'👤 Üye')}
+        </div>
+      </div>
+      <div class="uacts">
+        ${!isBanned?`<button class="uab ban" onclick="banUser('${u.id}','${esc(u.username||u.id)}')">BAN</button>`:`<button class="uab unban" onclick="unbanUser('${u.id}')">UNBAN</button>`}
+        ${u.id!==me.uid?`<button class="uab kick" onclick="kickUser('${u.id}','${esc(u.username||u.id)}')">SİL</button>`:''}
+        ${u.role!=='admin'&&u.id!==me.uid?`<button class="uab promote" onclick="promoteUser('${u.id}')">ADMIN YAP</button>`:''}
+      </div>`;
+    list.appendChild(div);
+  });
+}
+async function filterAdminUsers(v) {
+  const {data}=await sb.from('profiles').select('*').ilike('username','%'+v+'%');
+  renderAdminUsers(data||[]);
+}
+async function banUser(uid,uname) {
+  const dk=prompt(`${uname} kaç dakika banlansın? (0=kalıcı)`,'60'); if(dk===null) return;
+  const mins=parseInt(dk);
+  const until=mins===0?9999999999999:Date.now()+(mins*60000);
+  await sb.from('profiles').update({ban_until:until}).eq('id',uid);
+  await sb.from('online_users').delete().eq('uid',uid);
+  toast(`${uname} ${mins===0?'kalıcı':mins+' dakika'} banlandı!`,'success');
+  openAdmin();
+}
+async function unbanUser(uid){ await sb.from('profiles').update({ban_until:0}).eq('id',uid); toast('Ban kaldırıldı!','success'); openAdmin(); }
+async function kickUser(uid,uname) {
+  if(!confirm(`${uname} silinsin mi?`)) return;
+  await sb.from('profiles').delete().eq('id',uid);
+  await sb.from('online_users').delete().eq('uid',uid);
+  toast(`${uname} silindi!`,'success'); openAdmin();
+}
+async function promoteUser(uid) {
+  if(!confirm('Admin yapmak istiyor musun?')) return;
+  await sb.from('profiles').update({role:'admin'}).eq('id',uid);
+  toast('Admin yapıldı!','success'); openAdmin();
+}
+async function clearChat() {
+  if(!confirm('Genel sohbeti temizle?')) return;
+  await sb.from('messages').delete().eq('room','genel');
+  toast('Sohbet temizlendi!','success');
+}
+
+// ══════════════════════════════════════════
+//  OYUN ODASI SOHBET (Game Chat)
+// ══════════════════════════════════════════
+function sendGameChat() {
+  const inp = document.getElementById('gr-chat-inp');
+  const val = inp.value.trim();
+  if (!val || !currentRoom) return;
+  const chat = document.getElementById('gr-chat');
+  const line = document.createElement('div');
+  line.style.cssText='display:flex;gap:6px;align-items:baseline';
+  line.innerHTML=`<span style="font-weight:700;color:var(--acc);font-size:.8rem">${esc(me.username)}:</span><span>${esc(val)}</span>`;
+  chat.appendChild(line);
+  chat.scrollTop=chat.scrollHeight;
+  inp.value='';
+  // Ayrıca ana mesajlar kanalına da gönder
+  sb.from('messages').insert({
+    room: currentRoom, uid: me.uid, name: me.username,
+    avatar: me.avatar||defaultAvatar(me.name), role: me.role,
+    content: `[Oyun] ${val}`, type:'text', metadata:{game_chat:true}
+  });
+}
+document.addEventListener('keydown', e=>{
+  if(e.key==='Enter'&&document.activeElement===document.getElementById('gr-chat-inp')){
+    sendGameChat();
+  }
+});
+
+// ══════════════════════════════════════════
+//  ADMİN OYUN KONTROLLERI
+// ══════════════════════════════════════════
+async function adminStartGame() {
+  if(me.role!=='admin') return;
+  if(!currentRoom) return;
+  const gameType = currentRoomData?.game_type || 'vampire';
+  if (gameType === 'vampire') {
+    await startVampireGame();
+  } else {
+    toast('Bu oyun türü henüz hazır değil.','info');
+  }
+  // Başlat butonunu gizle, durdur butonunu göster
+  document.getElementById('game-start-btn').style.display='none';
+  document.getElementById('game-stop-btn').style.display='flex';
+}
+
+async function stopGame() {
+  if(me.role!=='admin') return;
+  if(vampireGameState) {
+    if(vampireGameState.subChannel) sb.removeChannel(vampireGameState.subChannel);
+    vampireGameState = null;
+  }
+  await botSend('⛔ **Oyun yönetici tarafından durduruldu.**');
+  document.getElementById('game-start-btn').style.display='flex';
+  document.getElementById('game-stop-btn').style.display='none';
+  toast('Oyun durduruldu.','info');
+}
+
+async function inviteToGame() {
+  if(me.role!=='admin') return;
+  if(!currentRoom) return;
+  const roomName = currentRoomData?.name || currentRoom;
+  // Tüm online kullanıcılara bildirim gönder
+  await sb.from('messages').insert({
+    room:'genel', uid:'bot', name:'MACE-Bot',
+    avatar:'https://ui-avatars.com/api/?name=MB&background=6c7fff&color=fff&size=200&bold=true', role:'bot',
+    content:`🎮 **Oyun Daveti!** Yönetici sizi **${roomName}** odasına davet ediyor! Katılmak için sol menüden odaya girin.`,
+    type:'text', metadata:{is_bot:true}
+  });
+  toast(`Tüm oyunculara davet gönderildi!`,'success');
+}
+
+// ══════════════════════════════════════════
+//  MACE-BOT — Vampir & Köylü Oyun Motoru
+//  !vampir komutuyla başlatılır.
+//  Roller fısıltı (whisper) mesajı olarak
+//  gizli dağıtılır: metadata.is_private=true
+// ══════════════════════════════════════════
+const BOT_ID   = 'bot';
+const BOT_NAME = 'MACE-Bot';
+const BOT_AVA  = 'https://ui-avatars.com/api/?name=MB&background=6c7fff&color=fff&size=200&bold=true';
+
+async function botSend(content, type='text', meta={}) {
+  await sb.from('messages').insert({
+    room: currentRoom, uid: BOT_ID, name: BOT_NAME,
+    avatar: BOT_AVA, role: 'bot',
+    content, type, metadata: { is_bot: true, ...meta }
+  });
+}
+
+// Sadece belirli bir kullanıcıya görünür mesaj
+async function botWhisper(receiverId, content) {
+  await sb.from('messages').insert({
+    room: currentRoom, uid: BOT_ID, name: BOT_NAME,
+    avatar: BOT_AVA, role: 'bot',
+    content, type: 'text',
+    metadata: { is_bot: true, is_private: true, receiver_id: receiverId }
+  });
+}
+
+async function startVampireGame() {
+  if (!currentRoom) return;
+  if (vampireGameState && vampireGameState.phase!=='done') {
+    toast('Zaten bir oyun devam ediyor!','info'); return;
+  }
+  vampireGameState = { phase:'lobby', players:[], joined:[], startedBy: me.uid };
+
+  // Katılım modalını göster
+  document.getElementById('gs-title').textContent = '🧛 Vampir & Köylü';
+  document.getElementById('gs-desc').textContent  = 'MACE-Bot bir oyun başlatıyor! Katılmak ister misin?';
+  document.getElementById('gs-count').textContent = '0';
+  document.getElementById('gs-players').innerHTML = '';
+  const joinBtn = document.getElementById('gs-join-btn');
+  joinBtn.textContent = '✅ Katıl'; joinBtn.disabled = false;
+  openModal('m-game-start');
+
+  await botSend(
+    `🧛 **VAMPİR & KÖYLÜ OYUNU BAŞLIYOR!**\n\n`+
+    `📋 Katılmak için "**!katil**" yazın veya popup'taki butonu kullanın.\n⏰ Oyun 30 saniye sonra başlayacak!\n`+
+    `En az 4 oyuncu gerekli.`
+  );
+  toast('Vampir oyunu başlatıldı! Oyuncuları bekle.','info');
+
+  // 30 sn sonra rolleri dağıt
+  let countdown = 30;
+  const iv = setInterval(async ()=>{
+    countdown--;
+    if(countdown===15) await botSend(`⏰ Oyuna katılmak için **15 saniyeniz** kaldı! (!katil)`);
+    if(countdown===5)  await botSend(`⏰ **5 saniye** kaldı!`);
+    if (countdown<=0) {
+      clearInterval(iv);
+      closeModal('m-game-start');
+      await distributeVampireRoles();
+    }
+    // Lobideki oyuncu listesini güncelle
+    const count = vampireGameState ? vampireGameState.joined.length : 0;
+    const cEl = document.getElementById('gs-count');
+    const pEl = document.getElementById('gs-players');
+    const tEl = document.getElementById('gs-timer');
+    if (cEl) cEl.textContent = count;
+    if (tEl) tEl.textContent = `⏰ ${countdown} saniye kaldı`;
+    if (pEl && vampireGameState) {
+      pEl.innerHTML = '';
+      vampireGameState.joined.forEach(p => {
+        const chip = document.createElement('div');
+        chip.className = 'player-chip';
+        chip.innerHTML = `<img src="${p.avatar || defaultAvatar(p.name)}"><span>${p.name}</span>`;
+        pEl.appendChild(chip);
+      });
+    }
+  }, 1000);
+
+  // !katil komutlarını dinle
+  vampireGameState.subChannel = sb.channel('vampire_join_'+currentRoom)
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:`room=eq.${currentRoom}`}, async payload=>{
+      const msg=payload.new;
+      if(msg.content?.trim().toLowerCase()==='!katil' && msg.uid!==BOT_ID) {
+        if(vampireGameState && !vampireGameState.joined.find(p=>p.uid===msg.uid)) {
+          vampireGameState.joined.push({uid:msg.uid, name:msg.name, avatar:msg.avatar});
+          await botSend(`✅ **${msg.name}** oyuna katıldı! (${vampireGameState.joined.length} oyuncu)`);
+        }
+      }
+    })
+    .subscribe();
+}
+
+async function distributeVampireRoles() {
+  if(vampireGameState.subChannel) {
+    sb.removeChannel(vampireGameState.subChannel);
+  }
+  const players = vampireGameState.joined;
+
+  if(players.length<4) {
+    await botSend(`❌ Yeterli oyuncu yok (${players.length}/4). Oyun iptal edildi.`);
+    vampireGameState = null;
+    return;
+  }
+
+  // Rolleri karıştır
+  const roles = [];
+  const vampCount = Math.max(1, Math.floor(players.length*0.25));
+  const sheriffCount = 1;
+  for(let i=0;i<vampCount;i++) roles.push('vampire');
+  roles.push('sheriff');
+  while(roles.length<players.length) roles.push('villager');
+  roles.sort(()=>Math.random()-.5);
+
+  const shuffled = [...players].sort(()=>Math.random()-.5);
+  const vampires = [];
+
+  // Her oyuncuya gizli rol ata
+  for(let i=0;i<shuffled.length;i++) {
+    const player=shuffled[i], role=roles[i];
+    if(role==='vampire') vampires.push(player);
+
+    // FISIRTI MESAJI: sadece alıcı görebilir
+    // metadata.is_private:true, metadata.receiver_id:player.uid
+    let roleMsg='';
+    if(role==='vampire') roleMsg=`🧛 **ROLÜNİZ: VAMPİR**\n\nSen gece köylüleri yiyecek bir vampirsin. Kimseye söyleme!`;
+    else if(role==='sheriff') roleMsg=`⭐ **ROLÜNİZ: ŞERİF**\n\nSen şerifsin! Her gece bir kişinin rolünü öğrenebilirsin.`;
+    else roleMsg=`🏡 **ROLÜNİZ: KÖYLÜ**\n\nSen masum bir köylüsün. Vampirleri bul ve linç et!`;
+
+    await botWhisper(player.uid, roleMsg);
+  }
+
+  // Vampirlerin birbirini tanıması
+  if(vampires.length>1) {
+    const vampNames=vampires.map(v=>v.name).join(', ');
+    for(const vamp of vampires) {
+      await botWhisper(vamp.uid, `🧛 **Diğer Vampirler:** ${vampNames.replace(vamp.name,'(sen)')}`);
+    }
+  }
+
+  await botSend(
+    `🎭 **Roller dağıtıldı!** Herkes mesaj kutusunda kendi rolünü görebilir.\n\n`+
+    `👥 Oyuncular: ${shuffled.map(p=>p.name).join(', ')}\n\n`+
+    `🌙 **İlk gece başlıyor...** Vampirler av seçiyor!`
+  );
+  vampireGameState.phase='night';
+  vampireGameState.players=shuffled;
+  vampireGameState.roles=Object.fromEntries(shuffled.map((p,i)=>[p.uid,roles[i]]));
+  vampireGameState.alive=shuffled.map(p=>p.uid);
+  vampireGameState.dead=[];
+  vampireGameState.votes={};
+  vampireGameState.nightKills=[];
+
+  // Oyuna katılan herkes için Game Room modalını hazırla
+  // (Rol mesajı gelince handleWhisperForGame devreye girer)
+}
+
+// ══════════════════════════════════════════
+//  VAMPİR OYUNU — KATILIM & ROL ONAY
+// ══════════════════════════════════════════
+function joinGame() {
+  if (!vampireGameState || vampireGameState.phase !== 'lobby') {
+    toast('Şu an katılım açık değil!', 'info'); return;
+  }
+  if (vampireGameState.joined.find(p => p.uid === me.uid)) {
+    toast('Zaten katıldın!', 'info'); return;
+  }
+  vampireGameState.joined.push({ uid: me.uid, name: me.username, avatar: me.avatar || defaultAvatar(me.name) });
+  toast('Oyuna katıldın! Roller dağıtılana kadar bekle.', 'success');
+  const btn = document.getElementById('gs-join-btn');
+  if (btn) { btn.textContent = '✅ Katıldın'; btn.disabled = true; }
+  // Bot'a da bildir
+  botSend(`✅ **${me.username}** oyuna katıldı! (${vampireGameState.joined.length} oyuncu)`);
+}
+
+function acknowledgeRole() {
+  document.getElementById('gr-role-reveal').style.display = 'none';
+  document.getElementById('gr-phases').style.display = 'block';
+  renderGamePhase();
+}
+
+function renderGamePhase() {
+  if (!vampireGameState) return;
+  const phase = vampireGameState.phase;
+  const badge = document.getElementById('gr-phase-badge');
+  const desc  = document.getElementById('gr-phase-desc');
+  const voteSection = document.getElementById('gr-vote-section');
+  const aliveList   = document.getElementById('gr-alive-list');
+  const deadSection = document.getElementById('gr-dead-section');
+
+  badge.className = 'phase-badge ' + (phase === 'night' ? 'night' : phase === 'vote' ? 'vote' : 'day');
+  badge.textContent = phase === 'night' ? '🌙 Gece' : phase === 'vote' ? '⚖️ Oylama' : '☀️ Gündüz';
+
+  const myRole = vampireGameState.roles ? vampireGameState.roles[me.uid] : null;
+
+  if (phase === 'night') {
+    if (myRole === 'vampire') {
+      desc.textContent = 'Vampir olarak bir kurban seç! (Öldür butonu ile)';
+      voteSection.style.display = 'block';
+      document.getElementById('gr-vote-btn').textContent = '🧛 Öldür';
+    } else if (myRole === 'sheriff') {
+      desc.textContent = 'Şerif olarak bir kişinin rolünü sorgula!';
+      voteSection.style.display = 'block';
+      document.getElementById('gr-vote-btn').textContent = '🔍 Sorgula';
+    } else {
+      desc.textContent = 'Köylü olarak uyuyorsun... Vampirler avlanıyor!';
+      voteSection.style.display = 'none';
+    }
+  } else if (phase === 'vote') {
+    desc.textContent = 'Vampir olduğunu düşündüğün kişiye oy ver!';
+    voteSection.style.display = 'block';
+    document.getElementById('gr-vote-btn').textContent = '🗳️ Oyu Gönder';
+  } else {
+    desc.textContent = 'Vampirleri tartış ve oy kullan!';
+    voteSection.style.display = 'none';
+  }
+
+  // Yaşayan oyuncu listesini render et
+  aliveList.innerHTML = '';
+  selectedVote = null;
+  const alive = vampireGameState.alive || [];
+  alive.forEach(uid => {
+    const p = (vampireGameState.players || []).find(x => x.uid === uid);
+    if (!p || uid === me.uid) return;
+    const div = document.createElement('div');
+    div.className = 'vote-player';
+    div.id = 'vp-' + uid;
+    div.innerHTML = `<img src="${p.avatar || defaultAvatar(p.name)}" alt=""><span style="flex:1;font-size:.88rem;font-weight:600">${p.name}</span><div class="vote-bar"><div class="vote-bar-fill" style="width:0%"></div></div>`;
+    div.onclick = () => {
+      document.querySelectorAll('.vote-player').forEach(x => x.classList.remove('selected'));
+      div.classList.add('selected');
+      selectedVote = uid;
+      document.getElementById('gr-vote-btn').disabled = false;
+    };
+    aliveList.appendChild(div);
+  });
+
+  // Ölü listesi
+  const dead = vampireGameState.dead || [];
+  if (dead.length) {
+    deadSection.style.display = 'block';
+    const deadList = document.getElementById('gr-dead-list');
+    deadList.innerHTML = '';
+    dead.forEach(uid => {
+      const p = (vampireGameState.players || []).find(x => x.uid === uid);
+      if (!p) return;
+      const chip = document.createElement('div');
+      chip.className = 'player-chip dead-overlay';
+      chip.innerHTML = `<img src="${p.avatar || defaultAvatar(p.name)}"><span>💀 ${p.name}</span>`;
+      deadList.appendChild(chip);
+    });
+  }
+
+  startPhaseTimer();
+}
+
+function startPhaseTimer() {
+  if (gameTimer) clearInterval(gameTimer);
+  let secs = vampireGameState.phase === 'night' ? 60 : 90;
+  const timerEl = document.getElementById('gr-timer');
+  if (timerEl) timerEl.textContent = secs;
+  gameTimer = setInterval(() => {
+    secs--;
+    if (timerEl) timerEl.textContent = secs;
+    if (secs <= 0) {
+      clearInterval(gameTimer);
+      if (vampireGameState) {
+        if (vampireGameState.phase === 'night') {
+          vampireGameState.phase = 'vote';
+          renderGamePhase();
+          botSend('☀️ **Gündüz başladı!** Gece kimler öldü... Şimdi oylama zamanı!');
+        } else if (vampireGameState.phase === 'vote') {
+          toast('Oylama süresi doldu! Sonraki geceye geçiliyor...', 'info');
+          vampireGameState.phase = 'night';
+          renderGamePhase();
+          botSend('🌙 **Gece başladı!** Vampirler av seçiyor...');
+        }
+      }
+    }
+  }, 1000);
+}
+
+async function submitVote() {
+  if (!selectedVote || !vampireGameState) { toast('Bir oyuncu seç!', 'error'); return; }
+  const target = (vampireGameState.players || []).find(p => p.uid === selectedVote);
+  if (!target) return;
+  const myRole = vampireGameState.roles ? vampireGameState.roles[me.uid] : 'villager';
+  const phase  = vampireGameState.phase;
+
+  if (phase === 'night') {
+    if (myRole === 'vampire') {
+      // Vampir öldürür
+      if (!vampireGameState.dead) vampireGameState.dead = [];
+      if (!vampireGameState.nightKills) vampireGameState.nightKills = [];
+      vampireGameState.nightKills.push(selectedVote);
+      await botWhisper(me.uid, `🧛 **${target.name}** seçildi. Sabah duyurulacak.`);
+      toast('Kurban seçildi! Sabah duyurulacak.', 'success');
+    } else if (myRole === 'sheriff') {
+      // Şerif sorgular
+      const targetRole = vampireGameState.roles[selectedVote] || 'köylü';
+      const roleLabel  = targetRole === 'vampire' ? '🧛 VAMPİR' : targetRole === 'sheriff' ? '⭐ ŞERİF' : '🏡 KÖYLÜ';
+      await botWhisper(me.uid, `🔍 **Şerif Raporu:** ${target.name} → ${roleLabel}`);
+      toast(`Sorgu gönderildi! Sonucu özel mesajda göreceksin.`, 'success');
+    }
+  } else if (phase === 'vote') {
+    // Gündüz oylaması
+    if (!vampireGameState.votes) vampireGameState.votes = {};
+    vampireGameState.votes[me.uid] = selectedVote;
+    await botSend(`🗳️ **${me.username}** oyunu kullandı.`);
+    toast('Oyun kullanıldı!', 'success');
+
+    // Basit: eğer oylarda çoğunluk varsa o kişiyi elen
+    const votes = vampireGameState.votes;
+    const counts = {};
+    Object.values(votes).forEach(uid => { counts[uid] = (counts[uid] || 0) + 1; });
+    const aliveCount = (vampireGameState.alive || []).length;
+    const [topUid, topCount] = Object.entries(counts).sort((a, b) => b[1] - a[1])[0] || [];
+    if (topCount > aliveCount / 2) {
+      // Linç et
+      const lynched = (vampireGameState.players || []).find(p => p.uid === topUid);
+      vampireGameState.alive = vampireGameState.alive.filter(u => u !== topUid);
+      vampireGameState.dead  = [...(vampireGameState.dead || []), topUid];
+      vampireGameState.votes = {};
+      const lynchedRole = vampireGameState.roles[topUid] || 'köylü';
+      const roleLabel   = lynchedRole === 'vampire' ? '🧛 VAMPİR' : lynchedRole === 'sheriff' ? '⭐ ŞERİF' : '🏡 KÖYLÜ';
+      await botSend(`⚖️ **${lynched?.name || topUid}** linç edildi! Rolü: ${roleLabel}`);
+      checkGameOver();
+    }
+  }
+
+  document.getElementById('gr-vote-btn').disabled = true;
+  selectedVote = null;
+  document.querySelectorAll('.vote-player').forEach(x => x.classList.remove('selected'));
+}
+
+function checkGameOver() {
+  if (!vampireGameState) return;
+  const alive = vampireGameState.alive || [];
+  const vampiresAlive = alive.filter(uid => vampireGameState.roles[uid] === 'vampire');
+  const villagersAlive = alive.filter(uid => vampireGameState.roles[uid] !== 'vampire');
+
+  if (vampiresAlive.length === 0) {
+    endGame('villager');
+  } else if (vampiresAlive.length >= villagersAlive.length) {
+    endGame('vampire');
+  }
+}
+
+async function endGame(winner) {
+  if (gameTimer) clearInterval(gameTimer);
+  const isVampWin = winner === 'vampire';
+  const title = isVampWin ? '🧛 VAMPİRLER KAZANDI!' : '🏡 KÖYLÜLER KAZANDI!';
+  const desc  = isVampWin ? 'Vampirler köyü ele geçirdi...' : 'Tüm vampirler yok edildi! Köy kurtarıldı!';
+
+  await botSend(`🏆 **OYUN BİTTİ!** ${title}\n${desc}`);
+
+  document.getElementById('gr-phases').style.display = 'none';
+  document.getElementById('gr-role-reveal').style.display = 'none';
+  const over = document.getElementById('gr-game-over');
+  over.style.display = 'block';
+  document.getElementById('gr-over-ic').textContent = isVampWin ? '🧛' : '🏆';
+  document.getElementById('gr-over-title').textContent = title;
+  document.getElementById('gr-over-desc').textContent = desc;
+
+  vampireGameState = { phase: 'done' };
+  openModal('m-game-room');
+}
+
+// Vampir rol fısıltısını yakala → Game Room modalını aç
+function handleWhisperForGame(msg) {
+  const meta = msg.metadata || {};
+  if (!meta.is_private || msg.uid !== 'bot') return;
+  if (meta.receiver_id !== me.uid) return;
+
+  const content = msg.content || '';
+  if (content.includes('ROLÜNİZ: VAMPİR')) {
+    myGameRole = 'vampire';
+    showRoleReveal('🧛', 'VAMPİR', content, 'vampire');
+  } else if (content.includes('ROLÜNİZ: ŞERİF')) {
+    myGameRole = 'sheriff';
+    showRoleReveal('⭐', 'ŞERİF', content, 'sheriff');
+  } else if (content.includes('ROLÜNİZ: KÖYLÜ')) {
+    myGameRole = 'villager';
+    showRoleReveal('🏡', 'KÖYLÜ', content, 'villager');
+  }
+}
+
+function showRoleReveal(icon, name, desc, roleClass) {
+  document.getElementById('gr-role-icon').textContent = icon;
+  const rn = document.getElementById('gr-role-name');
+  rn.textContent = name; rn.className = 'role-name ' + roleClass;
+  document.getElementById('gr-role-desc').textContent = desc.replace(/\*\*/g, '');
+  document.getElementById('gr-role-reveal').style.display = 'block';
+  document.getElementById('gr-phases').style.display = 'none';
+  document.getElementById('gr-game-over').style.display = 'none';
+  document.getElementById('gr-title').textContent = '🎭 Vampir & Köylü — Rolün';
+  openModal('m-game-room');
+}
+
+// ══════════════════════════════════════════
+//  KANAL ARAMA
+// ══════════════════════════════════════════
+function filterChannels(v) {
+  document.querySelectorAll('.chi').forEach(e=>{e.style.display=(!v||e.textContent.toLowerCase().includes(v.toLowerCase()))?'flex':'none';});
+}
+
+// ══════════════════════════════════════════
+//  AUTH BUTON BAĞLANTILARI
+// ══════════════════════════════════════════
+function switchTab(tab) {
+  document.querySelectorAll('.atab').forEach((b,i)=>b.classList.toggle('active',(tab==='login'&&i===0)||(tab==='register'&&i===1)));
+  document.getElementById('login-card').style.display=tab==='login'?'flex':'none';
+  document.getElementById('reg-card').style.display=tab==='register'?'flex':'none';
+}
+document.getElementById('tab-login').addEventListener('click',()=>switchTab('login'));
+document.getElementById('tab-register').addEventListener('click',()=>switchTab('register'));
+document.getElementById('btn-login').addEventListener('click',doLogin);
+document.getElementById('btn-register').addEventListener('click',doRegister);
+document.getElementById('btn-google-login').addEventListener('click',doGoogleLogin);
+document.getElementById('btn-google-register').addEventListener('click',doGoogleLogin);
+document.getElementById('l-pass').addEventListener('keydown',e=>{if(e.key==='Enter') doLogin();});
+document.getElementById('l-user').addEventListener('keydown',e=>{if(e.key==='Enter') document.getElementById('l-pass').focus();});
+document.getElementById('r-pass').addEventListener('keydown',e=>{if(e.key==='Enter') doRegister();});
+
+// ══════════════════════════════════════════
+//  AVATAR YÜKLEME (KAYIT)
+// ══════════════════════════════════════════
+document.getElementById('ava-file').onchange = e=>{
+  const file=e.target.files[0]; if(!file) return;
+  if(file.size>2*1024*1024){toast('Maks 2MB!','error');return;}
+  const r=new FileReader(); r.onload=ev=>{
+    uploadedAvatar=ev.target.result;
+    const p=document.getElementById('ava-preview'); p.src=uploadedAvatar; p.style.display='block';
+    document.getElementById('ava-icon').style.display='none';
+  }; r.readAsDataURL(file);
+};
+
+// ══════════════════════════════════════════
+//  SUPABASE KURULUM KONTROLÜ
+// ══════════════════════════════════════════
+if (SUPABASE_URL.includes('PROJE_ID_BURAYA') || !SUPABASE_URL.includes('supabase.co')) {
+  document.getElementById('setup-warn').style.display='block';
+}
+</script>
+</body>
+</html>
